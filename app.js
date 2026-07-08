@@ -1,5 +1,13 @@
 const $ = id => document.getElementById(id);
     const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    function getVocabExample(item) {
+      const directIndex = VOCAB_DATA.indexOf(item);
+      const glossaryItem = directIndex >= 0 && GLOSSARY_DATA && Array.isArray(GLOSSARY_DATA.items) ? GLOSSARY_DATA.items[directIndex] : null;
+      if (glossaryItem && glossaryItem.example) return glossaryItem.example;
+      const norm = s => String(s || '').trim().toLowerCase();
+      const fallback = GLOSSARY_DATA && Array.isArray(GLOSSARY_DATA.items) ? GLOSSARY_DATA.items.find(x => Number(x.section) === Number(item.section) && norm(x.term) === norm(item.term)) : null;
+      return fallback && fallback.example ? fallback.example : '';
+    }
     function setRoute(route) {
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === route));
       document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('active', b.dataset.route === route));
@@ -7,8 +15,8 @@ const $ = id => document.getElementById(id);
       window.scrollTo({top:0, behavior:'smooth'});
     }
     document.querySelectorAll('[data-route]').forEach(el => el.addEventListener('click', () => setRoute(el.dataset.route)));
-    window.addEventListener('hashchange', () => { const r = location.hash.replace('#','') || 'home'; if(['home','vocab','practice'].includes(r)) setRoute(r); });
-    if (location.hash) { const r = location.hash.replace('#',''); if(['home','vocab','practice'].includes(r)) setRoute(r); }
+    window.addEventListener('hashchange', () => { const r = location.hash.replace('#','') || 'home'; if(['home','vocab','practice','glossary','resources'].includes(r)) setRoute(r); });
+    if (location.hash) { const r = location.hash.replace('#',''); if(['home','vocab','practice','glossary','resources'].includes(r)) setRoute(r); }
 
     const topics = [...new Map(VOCAB_DATA.map(x => [x.section, x.topic])).entries()].sort((a,b)=>a[0]-b[0]);
     const vocabState = { index:0, revealed:false, items:[...VOCAB_DATA] };
@@ -32,11 +40,13 @@ const $ = id => document.getElementById(id);
       $('vocabBar').style.width = vocabProgress() + '%';
       if (!items.length) { $('flashCard').innerHTML = '<div class="empty">Không có thẻ nào khớp với bộ lọc này.</div>'; return; }
       const item = items[vocabState.index];
+      const example = getVocabExample(item);
+      const exampleBlock = example ? `<div class="flash-example"><span class="flash-example-label">Ví dụ dễ áp dụng</span><p class="flash-example-sentence">${escapeHTML(example)}</p><div class="flash-example-vn">Đọc câu này thành tiếng để luyện phản xạ.</div></div>` : '';
       if (!vocabState.revealed) {
         $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)} • ${escapeHTML(item.pos)}</div><p class="term term-line"><span>${escapeHTML(item.term)}</span><span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span></p><p class="card-phonetic">${escapeHTML(item.phonetic)}</p><p class="speaker-note"><span class="dot"></span>Bấm loa để nghe phát âm tiếng Anh bằng giọng nữ nếu trình duyệt hỗ trợ</p><p class="hint">Bấm vào thẻ hoặc nhấn phím Space để xem nghĩa tiếng Việt.</p></div>`;
         $('vocabFlip').textContent = 'Xem nghĩa tiếng Việt';
       } else {
-        $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)}</div><p class="vi">${escapeHTML(item.vi)}</p><p class="small-info"><strong>${escapeHTML(item.term)}</strong> <span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span><br>${escapeHTML(item.phonetic)} • ${escapeHTML(item.pos)}</p><p class="hint">Bấm lại để ẩn nghĩa tiếng Việt.</p></div>`;
+        $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)}</div><p class="vi">${escapeHTML(item.vi)}</p><p class="small-info"><strong>${escapeHTML(item.term)}</strong> <span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span><br>${escapeHTML(item.phonetic)} • ${escapeHTML(item.pos)}</p>${exampleBlock}<p class="hint">Bấm lại để ẩn nghĩa tiếng Việt.</p></div>`;
         $('vocabFlip').textContent = 'Ẩn nghĩa tiếng Việt';
       }
     }
@@ -157,4 +167,229 @@ const $ = id => document.getElementById(id);
       if(e.key==='ArrowLeft') active==='vocab' ? vocabPrev() : active==='practice' ? practicePrev() : null;
       if(e.code==='Space') { if(document.activeElement?.classList?.contains('speaker-btn')) return; e.preventDefault(); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
     });
-    renderVocab(); renderPractice();
+
+
+    /* Vocabulary topic table */
+    const glossaryState = { section: 1 };
+    const glossarySections = GLOSSARY_DATA.sections || [];
+    const glossaryItems = GLOSSARY_DATA.items || [];
+    function speakText(text, event) {
+      if(event) { event.preventDefault(); event.stopPropagation(); }
+      const spoken = String(text || '').replace(/\([^)]*\)/g, '').trim();
+      if(!spoken) return;
+      if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        alert('Trình duyệt này chưa hỗ trợ phát âm tự động. Hãy thử mở bằng Chrome, Edge hoặc Safari.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      const voice = refreshPreferredEnglishVoice();
+      if(voice) utterance.voice = voice;
+      utterance.lang = voice?.lang || 'en-US';
+      utterance.rate = 0.92;
+      utterance.pitch = 1.15;
+      utterance.volume = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+    function glossaryMatches(item, q) {
+      if(!q) return true;
+      return `${item.term} ${item.vi} ${item.definition} ${item.example} ${item.topic}`.toLowerCase().includes(q);
+    }
+    function renderGlossaryToc() {
+      const q = $('glossarySearch')?.value.trim().toLowerCase() || '';
+      $('glossaryToc').innerHTML = glossarySections.map(sec => {
+        const total = glossaryItems.filter(item => item.section === sec.section && glossaryMatches(item, q)).length;
+        const active = sec.section === glossaryState.section ? ' active' : '';
+        return `<button class="toc-row${active}" data-glossary-section="${sec.section}"><strong>${sec.section}. ${escapeHTML(sec.topic)}</strong><span>${total || sec.count} terms</span></button>`;
+      }).join('');
+    }
+    function renderGlossary() {
+      if(!$('glossaryRows')) return;
+      const q = $('glossarySearch').value.trim().toLowerCase();
+      const sec = glossarySections.find(s => s.section === glossaryState.section) || glossarySections[0];
+      const rows = glossaryItems.filter(item => item.section === glossaryState.section && glossaryMatches(item, q));
+      $('glossaryTitle').textContent = sec ? `${sec.section}. ${sec.topic}` : 'Bảng từ vựng';
+      $('glossaryMeta').innerHTML = `<span class="pill">${rows.length} / ${sec?.count || rows.length} terms</span><span class="pill">Click 🔊 để nghe phát âm</span>`;
+      $('glossaryCount').textContent = `${glossaryItems.length} từ vựng`;
+      $('glossaryRows').innerHTML = rows.length ? rows.map(item => `
+        <tr>
+          <td>
+            <div class="term-cell">
+              <button class="mini-speaker" data-speak-term="${escapeHTML(item.term)}" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</button>
+              <div class="term-main">
+                <div class="glossary-term">${escapeHTML(item.term)}</div>
+                <div class="glossary-ipa">${escapeHTML(item.ipa || '/tap 🔊/')}</div>
+                <div class="glossary-topic-tag">${item.section}. ${escapeHTML(item.topic)}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="vi-meaning">${escapeHTML(item.vi || 'Nghĩa đang cập nhật')}</div>
+            <div class="example-line"><strong>Example:</strong> ${escapeHTML(item.example || '')}</div>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="2"><div class="empty">Không có thuật ngữ nào khớp với tìm kiếm này.</div></td></tr>';
+      renderGlossaryToc();
+    }
+    if($('glossaryToc')) {
+      $('glossaryToc').addEventListener('click', e => {
+        const btn = e.target.closest('[data-glossary-section]');
+        if(!btn) return;
+        glossaryState.section = Number(btn.dataset.glossarySection);
+        renderGlossary();
+      });
+      $('glossarySearch').addEventListener('input', renderGlossary);
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-speak-term]');
+        if(btn) speakText(btn.dataset.speakTerm, e);
+      });
+    }
+
+    /* Resource vault: Google Sheet connected */
+    const RESOURCE_API_URL = 'https://script.google.com/macros/s/AKfycbzFUikr_jA-N_UiLaF4gTxqZ20Xm2DUzDeXIBmfO4KIv_HMIexkSx2IatW-hFmN2NQb8Q/exec';
+    const RESOURCE_LOCAL_BACKUP_KEY = 'cungmy_resource_backup_v2';
+    let resourceItems = [];
+    let resourceSaveTimer = null;
+
+    function setResourceStatus(message) {
+      if($('resourceCount')) $('resourceCount').textContent = message;
+    }
+    function normalizeResource(item) {
+      return {
+        id: item.id || item.rowId || '',
+        title: item.title || '',
+        url: item.url || '',
+        topic: item.topic || '',
+        note: item.note || '',
+        addedBy: item.addedBy || '',
+        status: item.status || 'active'
+      };
+    }
+    async function resourceRequest(action, payload = {}) {
+      const body = JSON.stringify({ action, ...payload });
+      const res = await fetch(RESOURCE_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body
+      });
+      const data = await res.json();
+      if(!data.ok) throw new Error(data.error || 'Google Sheet request failed');
+      return data;
+    }
+    async function loadResources() {
+      if(!$('resourceRows')) return;
+      setResourceStatus('Đang tải từ Google Sheet...');
+      try {
+        const res = await fetch(RESOURCE_API_URL + '?action=list&v=' + Date.now());
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.resources || data.items || []);
+        resourceItems = list.map(normalizeResource).filter(item => item.status !== 'deleted');
+        localStorage.setItem(RESOURCE_LOCAL_BACKUP_KEY, JSON.stringify(resourceItems));
+        renderResources();
+      } catch (error) {
+        console.error(error);
+        try { resourceItems = JSON.parse(localStorage.getItem(RESOURCE_LOCAL_BACKUP_KEY) || '[]'); } catch(e) { resourceItems = []; }
+        renderResources();
+        setResourceStatus('Chưa kết nối được Google Sheet');
+        if(!resourceItems.length && $('resourceRows')) {
+          $('resourceRows').innerHTML = '<tr><td colspan="4"><div class="empty">Chưa tải được dữ liệu từ Google Sheet. Kiểm tra lại quyền Web App hoặc thử refresh trang.</div></td></tr>';
+        }
+      }
+    }
+    function clearResourceInputs() { ['resourceTitle','resourceUrl','resourceTopic','resourceNote'].forEach(id => { if($(id)) $(id).value = ''; }); }
+    function resourceHref(url) {
+      const clean = String(url || '').trim();
+      if(!clean) return '#';
+      if(/^https?:\/\//i.test(clean)) return clean;
+      return 'https://' + clean.replace(/^\/+/, '');
+    }
+    function renderResources() {
+      if(!$('resourceRows')) return;
+      const q = $('resourceSearch').value.trim().toLowerCase();
+      const rows = resourceItems.map((item, index) => ({...item, index})).filter(item => !q || `${item.title} ${item.url} ${item.topic} ${item.note}`.toLowerCase().includes(q));
+      setResourceStatus(`${rows.length} tài nguyên`);
+      $('resourceRows').innerHTML = rows.length ? rows.map(item => `
+        <tr class="resource-row" data-resource-index="${item.index}" data-resource-id="${escapeHTML(item.id)}">
+          <td><div class="resource-title editable-cell" contenteditable="true" data-field="title">${escapeHTML(item.title)}</div><div class="link-tools"><a class="resource-link" href="${escapeHTML(resourceHref(item.url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.url || 'Paste link here')}</a><button class="mini-link-btn" data-edit-url="${item.index}" type="button">Sửa link</button></div></td>
+          <td><div class="editable-cell" contenteditable="true" data-field="topic">${escapeHTML(item.topic || '')}</div></td>
+          <td><div class="editable-cell" contenteditable="true" data-field="note">${escapeHTML(item.note || '')}</div></td>
+          <td><button class="danger-btn" data-delete-resource="${item.index}">Xóa</button></td>
+        </tr>`).join('') : '<tr><td colspan="4"><div class="empty">Chưa có tài nguyên nào.</div></td></tr>';
+    }
+    async function addResource() {
+      const title = $('resourceTitle').value.trim();
+      const url = $('resourceUrl').value.trim();
+      const topic = $('resourceTopic').value.trim();
+      const note = $('resourceNote').value.trim();
+      if(!title && !url) { alert('Nhập ít nhất tên tài nguyên hoặc link nhé.'); return; }
+      const item = { title: title || 'Untitled resource', url, topic, note, addedBy: '' };
+      resourceItems.unshift({...item, id:'temp-' + Date.now()});
+      clearResourceInputs(); renderResources(); setResourceStatus('Đang lưu...');
+      try {
+        await resourceRequest('add', item);
+        await loadResources();
+      } catch(error) {
+        console.error(error);
+        setResourceStatus('Lỗi lưu. Kiểm tra Google Sheet.');
+        alert('Chưa lưu được vào Google Sheet. Kiểm tra lại Apps Script Web App URL/quyền truy cập.');
+      }
+    }
+    function queueResourceUpdate(index) {
+      clearTimeout(resourceSaveTimer);
+      resourceSaveTimer = setTimeout(async () => {
+        const item = resourceItems[index];
+        if(!item || !item.id || item.id.startsWith('temp-')) return;
+        setResourceStatus('Đang tự lưu...');
+        try {
+          await resourceRequest('update', item);
+          setResourceStatus(`${resourceItems.length} tài nguyên · Đã lưu`);
+          localStorage.setItem(RESOURCE_LOCAL_BACKUP_KEY, JSON.stringify(resourceItems));
+        } catch(error) {
+          console.error(error);
+          setResourceStatus('Lỗi tự lưu');
+        }
+      }, 700);
+    }
+    if($('resourceRows')) {
+      loadResources();
+      $('addResource').addEventListener('click', addResource);
+      $('clearResourceInputs').addEventListener('click', clearResourceInputs);
+      $('resourceSearch').addEventListener('input', renderResources);
+      $('resourceRows').addEventListener('input', e => {
+        const cell = e.target.closest('[data-field]');
+        const row = e.target.closest('[data-resource-index]');
+        if(!cell || !row) return;
+        const index = Number(row.dataset.resourceIndex);
+        resourceItems[index][cell.dataset.field] = cell.textContent.trim();
+        queueResourceUpdate(index);
+      });
+      $('resourceRows').addEventListener('click', async e => {
+        const editUrl = e.target.closest('[data-edit-url]');
+        if(editUrl) {
+          const index = Number(editUrl.dataset.editUrl);
+          const item = resourceItems[index];
+          if(!item) return;
+          const nextUrl = prompt('Dán link mới vào đây:', item.url || '');
+          if(nextUrl === null) return;
+          item.url = nextUrl.trim();
+          renderResources();
+          queueResourceUpdate(index);
+          return;
+        }
+        const del = e.target.closest('[data-delete-resource]');
+        if(!del) return;
+        const index = Number(del.dataset.deleteResource);
+        const item = resourceItems[index];
+        if(!item) return;
+        if(!confirm('Xóa tài nguyên này khỏi Kho Tàng Học?')) return;
+        resourceItems.splice(index, 1); renderResources(); setResourceStatus('Đang xóa...');
+        try {
+          if(item.id && !item.id.startsWith('temp-')) await resourceRequest('delete', {id:item.id});
+          await loadResources();
+        } catch(error) {
+          console.error(error);
+          setResourceStatus('Lỗi xóa');
+        }
+      });
+    }
+
+    renderVocab(); renderPractice(); renderGlossary(); renderResources();

@@ -76,4 +76,38 @@
 .speaker-btn:focus{outline:3px solid rgba(123,88,209,.25);outline-offset:3px}
 .speaker-note{display:inline-flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:14px;font-weight:800}
 .speaker-note .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
-@media(max-width:640px){.speaker-btn{width:48px;height:48px;border-radius:16px;font-size:22px}.term-line{gap:10px}}
+.flash-example{margin:28px auto 0;max-width:860px;background:linear-gradient(135deg,#fff 0%,#fbf7ef 100%);border:1px solid var(--line);border-radius:26px;padding:22px 26px;text-align:left;box-shadow:0 16px 34px rgba(62,43,91,.09)}
+.flash-example-label{display:inline-flex;align-items:center;gap:8px;color:var(--purple);font-size:14px;font-weight:950;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.flash-example-label::before{content:'✦';color:var(--orange);font-size:17px}
+.flash-example-sentence{font-size:clamp(22px,2.7vw,34px);line-height:1.32;font-weight:950;color:var(--ink);letter-spacing:-.025em;margin:0}
+.flash-example-vn{margin-top:10px;color:var(--muted);font-size:clamp(15px,1.5vw,18px);font-weight:800;line-height:1.5}
+@media(max-width:640px){.speaker-btn{width:48px;height:48px;border-radius:16px;font-size:22px}.term-line{gap:10px}.flash-example{padding:18px 18px;border-radius:22px;margin-top:22px}.flash-example-sentence{font-size:22px}}
+
+
+
+    /* Vocabulary topic table + resource vault */
+    .option-grid.expanded{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .option.compact{min-height:150px}
+    .option .num.alt{background:#fff0bd;color:#7b4b00}
+    .glossary-layout{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:18px;align-items:start}
+    .toc-panel,.glossary-table-panel,.resource-card{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:20px}
+    .toc-panel h3,.glossary-table-panel h3,.resource-card h3{margin:0 0 12px;font-size:24px;letter-spacing:-.035em}
+    .glossary-toc{display:grid;gap:8px;max-height:680px;overflow:auto;padding-right:6px}
+    .toc-row{width:100%;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;cursor:pointer;color:var(--ink)}
+    .toc-row:hover,.toc-row.active{border-color:var(--purple);background:var(--purple-soft)}
+    .toc-row strong{font-size:14px;line-height:1.35}.toc-row span{font-size:12px;color:var(--muted);font-weight:900;white-space:nowrap}
+    .glossary-meta{color:var(--muted);font-weight:800;margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap}
+    .glossary-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:22px;background:#fff}
+    .glossary-table{width:100%;border-collapse:collapse;min-width:720px}
+    .glossary-table th{background:#b7354e;color:#fff;text-align:left;padding:13px 14px;font-size:14px}
+    .glossary-table td{border-top:1px solid #ead3d9;padding:14px;vertical-align:top;line-height:1.45}
+    .glossary-table tbody tr:nth-child(odd){background:#fdebef}.glossary-table tbody tr:nth-child(even){background:#fff}
+    .term-cell{display:flex;gap:12px;align-items:flex-start}.term-main{min-width:0}.glossary-term{font-weight:950;font-size:18px;color:var(--ink)}
+    .glossary-ipa{color:var(--purple);font-weight:850;margin-top:3px}.glossary-topic-tag{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:12px;color:var(--muted);font-weight:900;margin-top:7px}
+    .mini-speaker{width:38px;height:38px;border-radius:13px;border:1px solid var(--line);background:var(--purple-soft);color:var(--purple);cursor:pointer;font-size:18px;display:grid;place-items:center;flex:0 0 auto}
+    .mini-speaker:hover{background:var(--purple);color:#fff}.vi-meaning{font-weight:950;color:var(--green);font-size:17px;margin-bottom:5px}.simple-def{color:var(--ink);font-weight:700}.example-line{margin-top:7px;color:var(--muted);font-size:14px}.example-line strong{color:var(--orange)}
+    .resource-form{display:grid;grid-template-columns:1.1fr 1.2fr .8fr;gap:10px;margin:16px 0}.resource-form textarea{grid-column:1/-1;min-height:78px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:15px;padding:12px 14px;outline:none;font:inherit;resize:vertical}.resource-form .btn{justify-self:start}
+    .resource-note{background:#fff8df;border:1px solid #f0d98b;color:#6b4a00;border-radius:18px;padding:14px;line-height:1.55;font-weight:750;margin:14px 0}
+    .resource-table{width:100%;border-collapse:separate;border-spacing:0 10px}.resource-table th{text-align:left;color:var(--muted);font-size:13px;padding:0 10px}.resource-row td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top}.resource-row td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}.resource-row td:last-child{border-right:1px solid var(--line);border-radius:0 16px 16px 0}.resource-title{font-weight:950}.resource-link{color:var(--purple);font-weight:900;word-break:break-all;text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-top:6px}.resource-link:hover{filter:brightness(.9)}.editable-cell{outline:none;border-radius:8px}.editable-cell:focus{background:var(--purple-soft)}.link-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.mini-link-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:6px 9px;font-size:12px;font-weight:900;cursor:pointer}.mini-link-btn:hover{border-color:var(--purple);color:var(--purple)}.danger-btn{border:1px solid #e0b0a8;background:#fff0ed;color:#8d2a1b;border-radius:12px;padding:8px 10px;font-weight:900;cursor:pointer}
+    @media(max-width:1100px){.option-grid.expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.glossary-layout{grid-template-columns:1fr}.glossary-toc{max-height:360px}}
+    @media(max-width:720px){.option-grid.expanded{grid-template-columns:1fr}.resource-form{grid-template-columns:1fr}.glossary-table{min-width:640px}.toc-panel,.glossary-table-panel,.resource-card{padding:16px}}
