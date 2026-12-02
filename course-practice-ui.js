@@ -72,7 +72,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     } else if(q.kind==='pos') {
       input=`<label class="course-label">Chọn loại từ<select data-field="choice"><option value="">Chọn một loại từ</option>${['n.','v.','adj.','adv.','pron.','prep.','conj.','intj.','int.','det.','num.','phr.','phrase'].map(x=>`<option value="${x}" ${a.choice===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="course-label">Đặt một câu dùng từ này (giáo viên duyệt)<textarea data-field="sentence" rows="4" placeholder="Viết câu của bạn...">${esc(a.sentence||'')}</textarea></label>`;
     } else if(q.kind==='recall'||q.kind==='ipa'||q.kind==='coverage') {
-      input=`${q.kind==='ipa'?`<button type="button" class="course-listen" data-speak="${esc(q.correct)}">🔊 Nghe phát âm Anh–Mỹ</button>`:''}<label class="course-label">Từ tiếng Anh<input data-field="value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a.value||'')}" placeholder="Nhập từ hoặc cụm từ"></label>${q.kind==='recall'?'<p class="course-hint">Chữ hoa và chữ thường đều được chấp nhận.</p>':''}`;
+      input=`${q.kind==='ipa'?`<button type="button" class="course-listen" data-speak="${esc(q.correct)}">🔊 Nghe phát âm Anh–Mỹ</button>`:''}<label class="course-label">Từ tiếng Anh<input data-field="value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a.value||'')}" placeholder="Nhập từ hoặc cụm từ"></label>${q.kind==='recall'?`<label class="course-label">Đặt câu với từ này (giáo viên nhận xét)<textarea data-field="sentence" rows="3" placeholder="Câu của bạn...">${esc(a.sentence||'')}</textarea></label><p class="course-hint">Chữ hoa và chữ thường đều được chấp nhận.</p>`:''}`;
     } else {
       input=`<label class="course-label">${q.kind==='dialogue'?'Nhập hội thoại hoặc nội dung bạn sẽ nói':'Viết câu trả lời'}<textarea data-field="value" rows="7" placeholder="Viết câu trả lời của bạn; bài nói và viết cần giáo viên nhận xét.">${esc(a.value||'')}</textarea></label><p class="course-hint">Bài này lưu trên thiết bị của bạn. Giáo viên chấm theo: đúng nghĩa, đúng loại từ, đúng ngữ cảnh và yêu cầu lập luận của level.</p>`;
     }
@@ -114,9 +114,17 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     const autoItems=state.items.filter(auto),correct=autoItems.filter(q=>isCorrect(q,state.answers[q.id]||{}));
     const open=state.items.filter(q=>!auto(q));
     const wrong=autoItems.filter(q=>!isCorrect(q,state.answers[q.id]||{}));
-    $('practiceCard').innerHTML=`<section class="course-summary"><h3>Đã nộp bài · ${esc(state.topic.topic)}</h3><p><strong>${correct.length}/${autoItems.length}</strong> câu tự chấm đúng · ${open.length} câu nói/viết chờ giáo viên nhận xét.</p><p>Tiêu chí bài mở: dùng từ đúng nghĩa, đúng loại từ, đúng ngữ cảnh và trả lời đủ yêu cầu của cấp độ.</p><div class="course-review-list">${state.items.map((q,i)=>`<button type="button" data-review="${i}" class="course-choice">${i+1}. ${esc(q.title)} · ${auto(q)?(isCorrect(q,state.answers[q.id]||{})?'Đúng':'Cần ôn'):'Giáo viên duyệt'}</button>`).join('')}</div><p>${wrong.length?'Chọn “Làm lại câu sai” để thử lại những câu tự chấm chưa đúng.':'Rất tốt! Có thể xem lại từng câu hoặc chuyển chủ đề.'}</p></section>`;
+    $('practiceCard').innerHTML=`<section class="course-summary"><h3>Đã nộp bài · ${esc(state.topic.topic)}</h3><p><strong>${correct.length}/${autoItems.length}</strong> câu tự chấm đúng · ${open.length} câu nói/viết chờ giáo viên nhận xét.</p><p>Tiêu chí bài mở: dùng từ đúng nghĩa, đúng loại từ, đúng ngữ cảnh và trả lời đủ yêu cầu của cấp độ.</p><div class="course-review-list">${state.items.map((q,i)=>`<button type="button" data-review="${i}" class="course-choice">${i+1}. ${esc(q.title)} · ${auto(q)?(isCorrect(q,state.answers[q.id]||{})?'Đúng':'Cần ôn'):'Giáo viên duyệt'}</button>`).join('')}</div><button type="button" class="course-listen" data-copy-open>Sao chép bài viết để gửi giáo viên</button><p>${wrong.length?'Chọn “Làm lại câu sai” để thử lại những câu tự chấm chưa đúng.':'Rất tốt! Có thể xem lại từng câu hoặc chuyển chủ đề.'}</p></section>`;
     $('practiceReveal').textContent='Xem kết quả'; $('practiceShuffle').hidden=!wrong.length;$('practiceReset').hidden=false;
     $('practiceCard').querySelectorAll('[data-review]').forEach(b=>b.addEventListener('click',()=>{state.index=Number(b.dataset.review);persist();renderPractice();}));
+    $('practiceCard').querySelector('[data-copy-open]')?.addEventListener('click',async e=>{
+      const text=[state.topic.level+' · '+state.topic.topic,...state.items.filter(q=>!auto(q)||['recall','trap','pos'].includes(q.kind)).map(q=>{
+        const a=state.answers[q.id]||{};
+        return q.title+'\n'+q.prompt+'\n'+[a.value,a.sentence,a.explanation].filter(Boolean).join('\n');
+      })].join('\n\n');
+      try { await navigator.clipboard.writeText(text);e.target.textContent='Đã sao chép · dán vào tin nhắn gửi giáo viên'; }
+      catch { e.target.textContent='Trình duyệt chưa cho sao chép; hãy chọn và chép câu trả lời trên màn hình.'; }
+    });
   }
   function retry(wrongOnly) {
     if(wrongOnly){const wrong=state.items.filter(q=>auto(q)&&!isCorrect(q,state.answers[q.id]||{}));wrong.forEach(q=>delete state.answers[q.id]);state.index=state.items.indexOf(wrong[0]);}
