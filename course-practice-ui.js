@@ -88,6 +88,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   $('practiceCard').addEventListener('input',e=>{
     const f=e.target.dataset.field;if(!f)return;
     const a={...saved(),[f]:e.target.value};choose(current().id,a);
+    if(f==='choice')playChoice();
   });
   $('practiceCard').addEventListener('click',e=>{
     const target=e.target.closest('button');if(!target)return;
