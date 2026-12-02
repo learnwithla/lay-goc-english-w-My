@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === route));
       document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('active', b.dataset.route === route));
       location.hash = route;
-      $('hamsterCompanion')?.classList.toggle('visible', route !== 'home' && Boolean(localStorage.getItem('cungmy_study_level_v1')));
+      if(window.syncStudyHamster) window.syncStudyHamster();
       window.scrollTo({top:0, behavior:'smooth'});
     }
     document.querySelectorAll('[data-route]').forEach(el => el.addEventListener('click', () => setRoute(el.dataset.route)));
@@ -71,8 +71,19 @@ const $ = id => document.getElementById(id);
     // A 20 cm wheel at one revolution per second travels about 377 m per 10 minutes.
     const STAGE_SECONDS = 600;
     const STAGE_METERS = Math.round(Math.PI * .2 * STAGE_SECONDS);
-    const companionWheel = $('companionWheel');
-    companionWheel.appendChild(document.querySelector('.my-hamster-scene').cloneNode(true));
+    const hamsterScene = document.querySelector('.my-hamster-scene');
+    function syncStudyHamster() {
+      const route = document.querySelector('.view.active')?.id;
+      const away = Boolean(selectedLevel) && route !== 'home';
+      const destination = away ? $('companionWheel') : $('hamsterHomeSlot');
+      if(hamsterScene.parentElement !== destination) destination.appendChild(hamsterScene);
+      $('hamsterCompanion').classList.toggle('visible', away);
+      const studying = !document.hidden && ['vocab','practice'].includes(route) && Date.now() - lastStudyAction <= 90000;
+      hamsterScene.classList.toggle('ghost', !studying);
+      hamsterScene.setAttribute('aria-label', studying ? 'Chú hamster đang chạy cùng bạn' : 'Bóng ma hamster đang chờ bạn học');
+      $('hamsterCaption').textContent = studying ? 'Hamster đang chạy cùng bạn' : 'Hamster đang chờ bạn học';
+    }
+    window.syncStudyHamster = syncStudyHamster;
     function updateJourney() {
       const completed = Math.floor(activeSeconds / STAGE_SECONDS);
       const remaining = STAGE_SECONDS - activeSeconds % STAGE_SECONDS;
@@ -85,16 +96,15 @@ const $ = id => document.getElementById(id);
       $('companionDistance').textContent = distanceLabel;
       $('companionProgress').textContent = 'Còn ' + left + ' phút đến chặng tiếp theo';
       $('companionBar').style.width = progress + '%';
-      $('hamsterCompanion').classList.toggle('visible', Boolean(selectedLevel) && document.querySelector('.view.active')?.id !== 'home');
+      syncStudyHamster();
       $('hamsterCompanion').classList.toggle('boosted', waterState.boostLeft > 0);
       $('hamsterWater').disabled = activeSeconds < waterState.nextAt || waterState.boostLeft > 0;
       $('waterText').textContent = waterState.boostLeft > 0 ? 'Đang chạy x2 · ' + waterState.boostLeft + 's' : activeSeconds >= waterState.nextAt ? 'Cho hamster uống nước' : 'Còn ' + Math.ceil((waterState.nextAt - activeSeconds)/60) + ' phút để có nước';
     }
-    document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); }, {passive:true});
-    document.addEventListener('keydown', () => { lastStudyAction = Date.now(); });
+    document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); updateJourney(); }, {passive:true});
+    document.addEventListener('keydown', () => { lastStudyAction = Date.now(); updateJourney(); });
     setInterval(() => {
-      if(!selectedLevel || document.hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id)) return;
-      if(Date.now() - lastStudyAction > 90000) return;
+      if(!selectedLevel || document.hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id) || Date.now() - lastStudyAction > 90000) { updateJourney(); return; }
       activeSeconds++;
       if(waterState.boostLeft > 0) { waterState.boostLeft--; waterState.bonusMeters += Math.PI * .2; }
       if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); }
