@@ -293,3 +293,15 @@ MIT License, Copyright (c) JkHuger (JkHuger) */
 .my-space-copy{position:relative;z-index:12;text-align:center;align-self:end;margin-bottom:max(8vh,35px);padding:0 16px;text-shadow:0 3px 16px #000}.my-space-copy h2{font-size:clamp(25px,5vw,42px);margin:0 0 6px}.my-space-copy p{margin:0 0 18px}.my-space-copy button{background:#fff;color:#142342;padding:12px 22px}
 @media(max-width:600px){.my-parent-dialog{padding:22px}.my-parent-name{flex-direction:column}.my-space-astro-wrap{scale:.7}.my-space-copy{margin-bottom:7vh}}
 @media(prefers-reduced-motion:reduce){.my-space-starbox,.my-space-astro-wrap{animation:none}}
+
+/* From Uiverse.io by fanishah - https://uiverse.io/fanishah/terrible-goose-14
+MIT License, Copyright (c) fanishah (fattah) */
+.my-space-planet{display:block;width:125px;height:125px;position:absolute;z-index:10;transform-style:preserve-3d;border-radius:50%;background:linear-gradient(180deg,#fcc96b 0%,#fcc96b 15%,#f7ae01 15%,#f7ae01 19%,#fcc96b 19%,#fcc96b 22%,#f7ae01 22%,#f7ae01 28%,#fcc96b 28%,#fcc96b 31%,#fcc96b 33%,#fcc96b 36%,#f7ae01 36%,#f7ae01 48%,#fcc96b 48%,#fcc96b 55%,#f7ae01 55%,#f7ae01 66%,#fcc96b 66%,#fcc96b 70%,#f7ae01 70%,#f7ae01 73%,#fcc96b 73%,#fcc96b 82%,#f7ae01 82%,#c7ba9d 86%,#fcc96b 86%);box-shadow:inset 0 0 25px rgba(0,0,0,.25),inset 8px -4px 6px rgba(199,128,0,.5),inset -8px 4px 8px rgba(255,235,199,.5),inset 20px -5px 12px #f7ae01,0 0 100px #ffffff59;transform:rotateZ(-15deg)}
+.my-space-planet::before{position:absolute;content:"";display:block;width:100%;height:100%;box-sizing:border-box;border:16px solid #e1a519;border-top-width:0;border-radius:50%;box-shadow:0 -2px 0 #c18620;animation:myPlanetRing1 .8s infinite linear}
+.my-space-planet::after{position:absolute;content:"";display:block;width:100%;height:100%;box-sizing:border-box;border:8px solid #d48b0c;border-top-width:0;border-radius:50%;box-shadow:0 -2px 0 #b99309;animation:myPlanetRing2 .8s infinite linear}
+@keyframes myPlanetRing1{from{transform:rotateX(65deg) rotateZ(0) scale(1.75)}to{transform:rotateX(65deg) rotateZ(360deg) scale(1.75)}}
+@keyframes myPlanetRing2{from{transform:rotateX(65deg) rotateZ(0) scale(1.7)}to{transform:rotateX(65deg) rotateZ(360deg) scale(1.7)}}
+.my-space-planet-one{left:15%;top:21%}.my-space-planet-two{right:14%;top:54%;scale:.7;filter:hue-rotate(110deg)}
+.my-space-overlay{width:100vw;height:100dvh;min-height:100vh}
+@media(max-width:600px){.my-space-planet-one{left:6%;top:18%;scale:.65}.my-space-planet-two{right:8%;top:55%;scale:.45}.my-space-copy{margin-bottom:8vh}}
+@media(prefers-reduced-motion:reduce){.my-space-planet::before,.my-space-planet::after{animation:none}}
