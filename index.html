@@ -6,7 +6,7 @@
   <title>Ôn Tập Từ Vựng Cùng My</title>
   <meta name="description" content="Ôn tập 3000 từ vựng tiếng Anh có phiên âm và 6.000 câu hỏi A/B/C cho người mất gốc." />
   <meta property="og:image" content="og-img.png" />
-  <link rel="stylesheet" href="styles.css?v=20261202-levels1" />
+  <link rel="stylesheet" href="styles.css?v=20261202-hamster2" />
 </head>
 <body>
   <div class="app">
@@ -31,8 +31,8 @@
             <div class="hero-copy">
               <div class="eyebrow">GÓC TỰ HỌC CÙNG MY</div>
               <h2 class="hero-title">Học một chút.<br><span class="highlight">Đi xa một chút.</span></h2>
-              <p class="subtitle">Chọn trình độ của bạn, học từ vựng bằng flashcard rồi luyện tập ngay. Mỗi phút học chủ động giúp chú hamster đi xa hơn.</p>
-              <div class="journey-counter" aria-live="polite"><strong id="journeyDistance">0 m</strong><span>hamster đã chạy cùng bạn</span><small id="journeyTime">0 phút học tập trung</small></div>
+              <p class="subtitle">Chọn trình độ của bạn, học từ vựng bằng flashcard rồi luyện tập ngay. Cứ 10 phút học chủ động, chú hamster hoàn thành thêm một chặng đường.</p>
+              <div class="journey-counter" aria-live="polite"><strong id="journeyDistance">0 m</strong><span>hamster đã chạy cùng bạn</span><small id="journeyTime">0 phút học tập trung · còn 10 phút đến chặng tiếp theo</small></div>
               <h3 class="level-heading">Bạn đang học trình độ nào?</h3>
               <div class="level-grid" id="levelGrid" aria-label="Chọn trình độ học">
                 <button class="level-card" data-level="A0"><span>A0</span><strong>Bắt đầu</strong><small>Từ và câu cơ bản</small></button>
@@ -166,9 +166,13 @@
       </section>
 
     </main>
+    <aside class="hamster-companion" id="hamsterCompanion" aria-label="Bạn đồng hành học tập">
+      <div class="companion-wheel" id="companionWheel" aria-hidden="true"></div>
+      <div class="companion-copy"><strong id="companionDistance">0 m</strong><span id="companionProgress">Còn 10 phút đến chặng tiếp theo</span><div class="companion-track"><span id="companionBar"></span></div></div>
+    </aside>
   </div>
   <script src="vocab-data.js?v=20261202-levels1"></script>
   <script src="practice-data.js?v=20261202-levels1"></script>
-  <script src="app.js?v=20261202-levels1"></script>
+  <script src="app.js?v=20261202-hamster2"></script>
 </body>
 </html>
