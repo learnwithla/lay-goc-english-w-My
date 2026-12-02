@@ -72,8 +72,9 @@ const $ = id => document.getElementById(id);
     }
     document.addEventListener('click', event => {
       const target = event.target.closest?.('button, a, select, input, [role="button"]');
+      if(target?.id === 'replayHamsterSpace') return; // launchSpace plays only the rocket file.
       if(target?.id === 'vocabNext') playSound('flashcard');
-      else if(target?.matches?.('[data-level], [data-route="practice"]')) playSound('level');
+      else if(target?.matches?.('[data-level], [data-route="practice"], #practiceSet, #practiceMode')) playSound('level');
       else playSound('click');
     }, true);
     function closeSpace() { clearTimeout(spaceTimer); $('hamsterSpace').hidden = true; lastStudyAction = Date.now(); updateJourney(); }
