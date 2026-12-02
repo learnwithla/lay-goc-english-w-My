@@ -33,14 +33,14 @@ const $ = id => document.getElementById(id);
     const JOURNEY_KEY = 'cungmy_active_seconds_v1';
     const WATER_KEY = 'cungmy_hamster_water_v1';
     const PARENT_KEY = 'cungmy_hamster_call_v1';
-    const SPACE_KEY = 'cungmy_space_test_v1';
+    const SPACE_KEY = 'cungmy_space_test_v2';
     let selectedLevel = localStorage.getItem(LEVEL_KEY) || '';
     if(!LEVEL_SECTIONS[selectedLevel]) selectedLevel = '';
     let activeSeconds = Number(localStorage.getItem(JOURNEY_KEY)) || 0;
     let lastStudyAction = 0;
     let parentCall = localStorage.getItem(PARENT_KEY) || '';
     let spaceSeen = localStorage.getItem(SPACE_KEY) === 'done';
-    const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v1';
+    const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v2';
     const spaceTestStart = Number(localStorage.getItem(SPACE_TEST_START_KEY) ?? activeSeconds);
     if(localStorage.getItem(SPACE_TEST_START_KEY) === null) localStorage.setItem(SPACE_TEST_START_KEY,String(activeSeconds));
     let spaceTimer;
@@ -56,7 +56,7 @@ const $ = id => document.getElementById(id);
       if(spaceSeen || activeSeconds - spaceTestStart < 60 || !$('hamsterParentOverlay').hidden) return;
       spaceSeen = true;
       localStorage.setItem(SPACE_KEY,'done');
-      $('replayHamsterSpace').hidden = false;
+      $('replayHamsterSpace').textContent = 'Xem lại chuyến bay';
       launchSpace();
     }
     function setParentCall(value) {
@@ -76,7 +76,8 @@ const $ = id => document.getElementById(id);
     $('changeHamsterCall').addEventListener('click', () => { $('hamsterParentOverlay').hidden = false; $('hamsterParentOverlay').querySelector('button').focus(); });
     $('closeHamsterSpace').addEventListener('click', closeSpace);
     $('replayHamsterSpace').addEventListener('click', launchSpace);
-    $('replayHamsterSpace').hidden = !spaceSeen;
+    $('replayHamsterSpace').hidden = false;
+    $('replayHamsterSpace').textContent = spaceSeen ? 'Xem lại chuyến bay' : 'Xem thử chuyến bay';
     if(!parentCall) { $('hamsterParentOverlay').hidden = false; }
     $('hamsterWater').addEventListener('click', () => {
       if(activeSeconds < waterState.nextAt || waterState.boostLeft > 0) return;
