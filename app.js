@@ -33,15 +33,15 @@ const $ = id => document.getElementById(id);
     const JOURNEY_KEY = 'cungmy_active_seconds_v1';
     const WATER_KEY = 'cungmy_hamster_water_v1';
     const PARENT_KEY = 'cungmy_hamster_call_v1';
-    const SPACE_KEY = 'cungmy_space_test_v2';
+    const SPACE_KEY = 'cungmy_space_test_v3';
     let selectedLevel = localStorage.getItem(LEVEL_KEY) || '';
     if(!LEVEL_SECTIONS[selectedLevel]) selectedLevel = '';
     let activeSeconds = Number(localStorage.getItem(JOURNEY_KEY)) || 0;
     let lastStudyAction = 0;
     let parentCall = localStorage.getItem(PARENT_KEY) || '';
     let spaceSeen = localStorage.getItem(SPACE_KEY) === 'done';
-    const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v2';
-    const spaceTestStart = Number(localStorage.getItem(SPACE_TEST_START_KEY) ?? activeSeconds);
+    const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v3';
+    let spaceTestStart = Number(localStorage.getItem(SPACE_TEST_START_KEY) ?? activeSeconds);
     if(localStorage.getItem(SPACE_TEST_START_KEY) === null) localStorage.setItem(SPACE_TEST_START_KEY,String(activeSeconds));
     let spaceTimer;
     let waterState;
@@ -50,10 +50,42 @@ const $ = id => document.getElementById(id);
     waterState.boostLeft = Math.max(0,Math.min(60,Number(waterState.boostLeft) || 0));
     waterState.bonusMeters = Math.max(0,Number(waterState.bonusMeters) || 0);
     function saveWater() { localStorage.setItem(WATER_KEY,JSON.stringify(waterState)); }
+    let audioContext;
+    function playSound(kind) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if(!AudioContextClass) return;
+        audioContext ||= new AudioContextClass();
+        if(audioContext.state === 'suspended') audioContext.resume();
+        const now = audioContext.currentTime;
+        const tones = kind === 'rocket' ? [[170,520,.56,.11],[240,780,.72,.08],[620,1050,.35,.045]] : [[520,690,.10,.065],[730,960,.16,.055]];
+        tones.forEach(([from,to,duration,volume],i) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = kind === 'rocket' ? 'sawtooth' : 'sine';
+          const at = now + (kind === 'rocket' ? i*.19 : i*.105);
+          oscillator.frequency.setValueAtTime(from,at);
+          oscillator.frequency.exponentialRampToValueAtTime(to,at+duration);
+          gain.gain.setValueAtTime(.0001,at);
+          gain.gain.exponentialRampToValueAtTime(volume,at+.025);
+          gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+          oscillator.connect(gain).connect(audioContext.destination);
+          oscillator.start(at); oscillator.stop(at+duration+.02);
+        });
+      } catch (_) { /* Audio may be unavailable or blocked by the browser. */ }
+    }
     function closeSpace() { clearTimeout(spaceTimer); $('hamsterSpace').hidden = true; lastStudyAction = Date.now(); updateJourney(); }
-    function launchSpace() { clearTimeout(spaceTimer); $('hamsterSpace').hidden = false; $('closeHamsterSpace').focus(); spaceTimer = setTimeout(() => { if(!$('hamsterSpace').hidden) closeSpace(); },30000); }
+    function launchSpace() {
+      clearTimeout(spaceTimer);
+      $('hamsterSpace').hidden = false;
+      $('closeHamsterSpace').focus();
+      playSound('rocket');
+      spaceTimer = setTimeout(() => { if(!$('hamsterSpace').hidden) closeSpace(); },30000);
+    }
     function maybeShowSpace() {
-      if(spaceSeen || activeSeconds - spaceTestStart < 60 || !$('hamsterParentOverlay').hidden) return;
+      if(activeSeconds - spaceTestStart < 30 || !$('hamsterParentOverlay').hidden || !$('hamsterSpace').hidden) return;
+      spaceTestStart = activeSeconds;
+      localStorage.setItem(SPACE_TEST_START_KEY,String(spaceTestStart));
       spaceSeen = true;
       localStorage.setItem(SPACE_KEY,'done');
       $('replayHamsterSpace').textContent = 'Xem lại chuyến bay';
@@ -64,7 +96,6 @@ const $ = id => document.getElementById(id);
       localStorage.setItem(PARENT_KEY,parentCall);
       $('hamsterParentOverlay').hidden = true;
       updateJourney();
-      maybeShowSpace();
     }
     document.querySelectorAll('[data-parent-call]').forEach(button => button.addEventListener('click', () => setParentCall(button.dataset.parentCall)));
     $('saveHamsterName').addEventListener('click', () => {
@@ -154,12 +185,11 @@ const $ = id => document.getElementById(id);
       if(waterState.boostLeft > 0) { waterState.boostLeft--; waterState.bonusMeters += Math.PI * .2; }
       if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); }
       updateJourney();
-      maybeShowSpace();
     },1000);
     updateJourney();
-    maybeShowSpace();
     window.addEventListener('pagehide', () => { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); });
     function chooseLevel(level) {
+      playSound('level');
       selectedLevel = level;
       localStorage.setItem(LEVEL_KEY, level);
       lastStudyAction = Date.now();
@@ -264,7 +294,7 @@ const $ = id => document.getElementById(id);
         speakCurrentVocab(event);
       }
     }
-    function vocabNext() { if(!vocabState.items.length) return; vocabState.index=(vocabState.index+1)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
+    function vocabNext() { if(!vocabState.items.length) return; vocabState.index=(vocabState.index+1)%vocabState.items.length; vocabState.revealed=false; renderVocab(); maybeShowSpace(); }
     function vocabPrev() { if(!vocabState.items.length) return; vocabState.index=(vocabState.index-1+vocabState.items.length)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
     function vocabToggle() { if(!vocabState.items.length) return; vocabState.revealed=!vocabState.revealed; renderVocab(); }
     function vocabShuffle() { if(vocabState.items.length<2) return; let idx=Math.floor(Math.random()*vocabState.items.length); if(idx===vocabState.index) idx=(idx+1)%vocabState.items.length; vocabState.index=idx; vocabState.revealed=false; renderVocab(); }
