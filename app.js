@@ -18,16 +18,71 @@ const $ = id => document.getElementById(id);
     window.addEventListener('hashchange', () => { const r = location.hash.replace('#','') || 'home'; if(['home','vocab','practice','glossary','resources'].includes(r)) setRoute(r); });
     if (location.hash) { const r = location.hash.replace('#',''); if(['home','vocab','practice','glossary','resources'].includes(r)) setRoute(r); }
 
+
+    // Level paths are curated topic groups from the existing vocabulary bank.
+    const LEVEL_SECTIONS = {
+      A0:[1,2,3,5,7,10,11,12,14,20,22,30,35,41,45,53,58,59,69],
+      A1:[4,6,8,9,13,15,16,17,18,19,21,23,24,25,26,27,31,32,33,34,37,38,43,44,48,50,51,60,61],
+      A2:[28,29,36,39,40,42,46,47,49,52,54,55,56,57,62,63,64,65,66,70,71,72,73,74,77,79,80,81],
+      B1:[67,68,75,76,78,82,83,84,85,86],
+      B1plus:[67,68,75,76,78,82,83,84,85,86]
+    };
+    const LEVEL_LABEL = {A0:'A0 · Bắt đầu',A1:'A1 · Quen dần',A2:'A2 · Mở rộng',B1:'B1 · Tự tin',B1plus:'B1+ · Thử thách'};
+    const LEVEL_KEY = 'cungmy_study_level_v1';
+    const JOURNEY_KEY = 'cungmy_active_seconds_v1';
+    let selectedLevel = localStorage.getItem(LEVEL_KEY) || '';
+    if(!LEVEL_SECTIONS[selectedLevel]) selectedLevel = '';
+    let activeSeconds = Number(localStorage.getItem(JOURNEY_KEY)) || 0;
+    let lastStudyAction = 0;
+    const normalizeTerm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g,' ');
+    function levelVocabItems() {
+      return VOCAB_DATA.filter(item => LEVEL_SECTIONS[selectedLevel || 'A0'].includes(Number(item.section)));
+    }
+    function levelPracticeItems() {
+      const terms = new Set(levelVocabItems().map(item => normalizeTerm(item.term)));
+      return PRACTICE_DATA.filter(item => terms.has(normalizeTerm(item.answer_text)));
+    }
+    function updateJourney() {
+      if($('journeyDistance')) $('journeyDistance').textContent = (activeSeconds * .2).toFixed(1).replace('.0','') + ' m';
+      if($('journeyTime')) $('journeyTime').textContent = Math.floor(activeSeconds / 60) + ' phút học tập trung';
+    }
+    document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); }, {passive:true});
+    document.addEventListener('keydown', () => { lastStudyAction = Date.now(); });
+    setInterval(() => {
+      if(!selectedLevel || document.hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id)) return;
+      if(Date.now() - lastStudyAction > 90000) return;
+      activeSeconds++;
+      if(activeSeconds % 5 === 0) localStorage.setItem(JOURNEY_KEY,String(activeSeconds));
+      updateJourney();
+    },1000);
+    updateJourney();
+    function chooseLevel(level) {
+      selectedLevel = level;
+      localStorage.setItem(LEVEL_KEY, level);
+      lastStudyAction = Date.now();
+      $('vocabLevelLabel').textContent = 'Trình độ ' + LEVEL_LABEL[level];
+      $('practiceLevelLabel').textContent = 'Trình độ ' + LEVEL_LABEL[level];
+      populateVocabSections();
+      $('vocabSection').value = 'all';
+      $('vocabSearch').value = '';
+      $('practiceSet').value = 'all';
+      $('practiceSearch').value = '';
+      filterVocab();
+      filterPractice();
+      setRoute('vocab');
+    }
+    document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => chooseLevel(button.dataset.level)));
+
     const topics = [...new Map(VOCAB_DATA.map(x => [x.section, x.topic])).entries()].sort((a,b)=>a[0]-b[0]);
-    const vocabState = { index:0, revealed:false, items:[...VOCAB_DATA] };
+    const vocabState = { index:0, revealed:false, items:[] };
     function populateVocabSections() {
-      $('vocabSection').innerHTML = '<option value="all">Tất cả chủ đề</option>' + topics.map(([num, topic]) => `<option value="${num}">${num}. ${escapeHTML(topic)}</option>`).join('');
+      $('vocabSection').innerHTML = '<option value="all">Tất cả chủ đề trong level</option>' + topics.filter(([num]) => LEVEL_SECTIONS[selectedLevel || 'A0'].includes(num)).map(([num, topic]) => `<option value="${num}">${num}. ${escapeHTML(topic)}</option>`).join('');
     }
     function currentVocabList() {
       const section = $('vocabSection').value;
       const q = $('vocabSearch').value.trim().toLowerCase();
       return VOCAB_DATA.filter(item => {
-        const sectionOK = section === 'all' || item.section === Number(section);
+        const sectionOK = LEVEL_SECTIONS[selectedLevel || 'A0'].includes(Number(item.section)) && (section === 'all' || item.section === Number(section));
         const text = `${item.term} ${item.vi} ${item.phonetic} ${item.topic} ${item.pos}`.toLowerCase();
         return sectionOK && (!q || text.includes(q));
       });
@@ -109,11 +164,10 @@ const $ = id => document.getElementById(id);
     function vocabPrev() { if(!vocabState.items.length) return; vocabState.index=(vocabState.index-1+vocabState.items.length)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
     function vocabToggle() { if(!vocabState.items.length) return; vocabState.revealed=!vocabState.revealed; renderVocab(); }
     function vocabShuffle() { if(vocabState.items.length<2) return; let idx=Math.floor(Math.random()*vocabState.items.length); if(idx===vocabState.index) idx=(idx+1)%vocabState.items.length; vocabState.index=idx; vocabState.revealed=false; renderVocab(); }
-    populateVocabSections();
     $('vocabSection').addEventListener('input', filterVocab); $('vocabSearch').addEventListener('input', filterVocab);
     $('flashCard').addEventListener('click', handleFlashCardClick); $('flashCard').addEventListener('keydown', handleFlashCardKeydown); $('vocabFlip').addEventListener('click', vocabToggle); $('vocabNext').addEventListener('click', vocabNext); $('vocabPrev').addEventListener('click', vocabPrev); $('vocabShuffle').addEventListener('click', vocabShuffle);
 
-    const practiceState = { index:0, items:[...PRACTICE_DATA], revealed:false, selected:null, shuffled:false };
+    const practiceState = { index:0, items:[], revealed:false, selected:null, shuffled:false };
     function populatePracticeSets() {
       const sets = Math.ceil(PRACTICE_DATA.length / 100);
       $('practiceSet').innerHTML = '<option value="all">Tất cả bộ câu hỏi</option>' + Array.from({length:sets}, (_,i)=>`<option value="${i+1}">Bộ ${i+1} — Câu ${i*100+1}-${Math.min((i+1)*100,PRACTICE_DATA.length)}</option>`).join('');
@@ -122,7 +176,7 @@ const $ = id => document.getElementById(id);
       const set = $('practiceSet').value;
       const q = $('practiceSearch').value.trim().toLowerCase();
       return PRACTICE_DATA.filter(item => {
-        const setOK = set === 'all' || item.set === Number(set);
+        const setOK = levelPracticeItems().includes(item) && (set === 'all' || item.set === Number(set));
         const text = `${item.id} ${item.prompt} ${item.original_prompt} ${item.A} ${item.B} ${item.C} ${item.answer_text}`.toLowerCase();
         return setOK && (!q || text.includes(q));
       });
@@ -392,4 +446,5 @@ const $ = id => document.getElementById(id);
       });
     }
 
-    renderVocab(); renderPractice(); renderGlossary(); renderResources();
+    if(selectedLevel) { $('vocabLevelLabel').textContent = 'Trình độ ' + LEVEL_LABEL[selectedLevel]; $('practiceLevelLabel').textContent = 'Trình độ ' + LEVEL_LABEL[selectedLevel]; }
+    populateVocabSections(); filterVocab(); filterPractice(); renderGlossary(); renderResources();
