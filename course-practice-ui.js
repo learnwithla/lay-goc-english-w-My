@@ -1,7 +1,7 @@
 /* Topic exercise player for the 5,000-word course. */
 function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
-  const state = { topic:null, items:[], index:0, answers:{}, submitted:false, review:false, selectedWord:null };
-  const key = section => 'cungmy_course_answers_v1_' + section;
+  const state = { topic:null, items:[], index:0, answers:{}, submitted:false, review:false, selectedWord:null, mode:'quick' };
+  const key = section => 'cungmy_course_answers_v2_' + state.mode + '_' + section;
   const norm = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');
   const current = () => state.items[state.index];
   const saved = () => state.answers[current()?.id] ?? {};
@@ -13,7 +13,8 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     localStorage.setItem(key(state.topic.section),JSON.stringify({answers:state.answers,submitted:state.submitted,index:state.index}));
   };
   function topicItems(topic) {
-    return topic.questions.flatMap(q => q.kind === 'coverage'
+    const questions=state.mode==='quick' ? [1,2,5,6,7,4].map(n=>topic.questions.find(q=>q.n===n)).filter(Boolean) : topic.questions;
+    return questions.flatMap(q => q.kind === 'coverage'
       ? q.items.map((item,i) => ({...q,id:topic.section+'-'+q.n+'-'+i,kind:'coverage',prompt:item,correct:q.correct[i]}))
       : [{...q,id:topic.section+'-'+q.n}]);
   }
@@ -45,6 +46,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     populatePracticeSets(level,preferred||$('practiceSet').value);
     const topic=COURSE_EXERCISES.find(x=>String(x.section)===$('practiceSet').value);
     if(!topic) return;
+    state.mode=$('practiceMode').value;
     state.topic=topic; state.items=topicItems(topic); state.selectedWord=null;
     try { const data=JSON.parse(localStorage.getItem(key(topic.section)))||{}; state.answers=data.answers||{};state.submitted=Boolean(data.submitted);state.index=Math.max(0,Math.min(state.items.length-1,Number(data.index)||0)); }
     catch { state.answers={};state.submitted=false;state.index=0; }
@@ -132,6 +134,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     state.submitted=false;persist();renderPractice();
   }
   $('practiceSet').addEventListener('change',()=>filterPractice(state.topic?.level,$('practiceSet').value));
+  $('practiceMode').addEventListener('change',()=>filterPractice(state.topic?.level,$('practiceSet').value));
   $('practicePrev').addEventListener('click',practicePrev);
   $('practiceNext').addEventListener('click',practiceNext);
   $('practiceReveal').addEventListener('click',practiceToggle);
