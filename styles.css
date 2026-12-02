@@ -222,8 +222,9 @@ body{isolation:isolate}
 
 /* The same hamster moves between the home panel and the study companion. */
 .hamster-home-slot{width:216px;height:216px;display:grid;place-items:center}
-.my-hamster-scene.ghost{opacity:.37;filter:grayscale(1) brightness(1.2) drop-shadow(0 0 12px #a9a6d1);animation:myHamsterGhost 3s ease-in-out infinite}
-.my-hamster-scene.ghost .my-hamster-wheel,.my-hamster-scene.ghost .my-hamster-spoke{opacity:.38}
+.my-hamster-scene.ghost{animation:myHamsterGhost 3s ease-in-out infinite}
+.my-hamster-scene.ghost .my-hamster{filter:grayscale(1) brightness(.54) contrast(1.25);opacity:.82}
+.my-hamster-scene.ghost .my-hamster-wheel,.my-hamster-scene.ghost .my-hamster-spoke{filter:grayscale(1);opacity:.65}
 @keyframes myHamsterGhost{0%,100%{translate:0 -5px}50%{translate:0 7px}}
 @media(max-width:600px){.hamster-home-slot{width:144px;height:144px}}
 @media(prefers-reduced-motion:reduce){.my-hamster-scene.ghost{animation:none}}
@@ -232,3 +233,12 @@ body{isolation:isolate}
 .hamster-speech::before{content:'';position:absolute;top:-7px;left:50%;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:#fff;border-left:1px solid #e8e7f3;border-top:1px solid #e8e7f3}
 .hamster-speech-mini{order:2;flex-basis:100%;margin:1px 6px 0;text-align:center;padding:6px 8px;font-size:11px;line-height:1.25;box-shadow:none}
 .my-water-button{order:3}
+
+/* The spirit hovers above the grey hamster while study is idle. */
+.my-hamster-spirit{display:none;position:absolute;z-index:5;top:-2.8em;left:calc(50% - 1.25em);width:2.5em;height:3em;background:#fff;border-radius:50% 50% 12% 12%/40% 40% 10% 10%;clip-path:polygon(0 28%,5% 15%,20% 4%,50% 0,80% 4%,95% 15%,100% 28%,100% 100%,80% 86%,60% 100%,40% 86%,20% 100%,0 86%);box-shadow:inset -.35em -.2em .4em #d9daf0;filter:drop-shadow(0 0 .45em #a69bc8);animation:mySpiritFloat 2.4s ease-in-out infinite}
+.my-hamster-spirit i{position:absolute;top:1.15em;width:.27em;height:.42em;background:#444254;border-radius:50%}
+.my-hamster-spirit i:first-child{left:.75em}.my-hamster-spirit i:last-child{right:.75em}
+.my-hamster-scene.ghost .my-hamster-spirit{display:block}
+@keyframes mySpiritFloat{0%,100%{transform:translateY(-.15em) rotate(-5deg)}50%{transform:translateY(.25em) rotate(5deg)}}
+.companion-wheel{overflow:visible}.hamster-companion{overflow:visible}
+@media(prefers-reduced-motion:reduce){.my-hamster-spirit{animation:none}}
