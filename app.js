@@ -40,6 +40,7 @@ const $ = id => document.getElementById(id);
     let lastStudyAction = 0;
     let parentCall = localStorage.getItem(PARENT_KEY) || '';
     let spaceSeen = localStorage.getItem(SPACE_KEY) === 'done';
+    const SPACE_FLIGHT_INTERVAL_SECONDS = 10 * 60;
     const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v4';
     let spaceTestStart = Number(localStorage.getItem(SPACE_TEST_START_KEY) ?? activeSeconds);
     if(localStorage.getItem(SPACE_TEST_START_KEY) === null) localStorage.setItem(SPACE_TEST_START_KEY,String(activeSeconds));
@@ -89,7 +90,7 @@ const $ = id => document.getElementById(id);
       spaceTimer = setTimeout(() => { if(!$('hamsterSpace').hidden) closeSpace(); },30000);
     }
     function maybeShowSpace() {
-      if(activeSeconds - spaceTestStart < 120 || !$('hamsterParentOverlay').hidden || !$('hamsterSpace').hidden) return;
+      if(activeSeconds - spaceTestStart < SPACE_FLIGHT_INTERVAL_SECONDS || !$('hamsterParentOverlay').hidden || !$('hamsterSpace').hidden) return;
       spaceTestStart = activeSeconds;
       localStorage.setItem(SPACE_TEST_START_KEY,String(spaceTestStart));
       spaceSeen = true;
