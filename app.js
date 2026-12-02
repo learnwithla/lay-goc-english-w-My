@@ -45,6 +45,8 @@ const $ = id => document.getElementById(id);
     if(localStorage.getItem(SPACE_TEST_START_KEY) === null) localStorage.setItem(SPACE_TEST_START_KEY,String(activeSeconds));
     let spaceTimer;
     let waterState;
+    let waterReminderShown = false;
+    let waterAuraTimer;
     try { waterState = JSON.parse(localStorage.getItem(WATER_KEY)) || {}; } catch { waterState = {}; }
     waterState.nextAt = Number.isFinite(Number(waterState.nextAt)) && Number(waterState.nextAt) > 0 ? Number(waterState.nextAt) : 300;
     waterState.boostLeft = Math.max(0,Math.min(60,Number(waterState.boostLeft) || 0));
@@ -54,11 +56,14 @@ const $ = id => document.getElementById(id);
       click: 'assets/click-next.wav',
       flashcard: 'assets/flashcard-next.wav',
       level: 'assets/level-or-practice.wav',
-      rocket: 'assets/rocket-whoosh.wav'
+      rocket: 'assets/rocket-whoosh.wav',
+      water: 'assets/feed-hamster-water.wav',
+      thirsty: 'assets/hamster-rant.ogg'
     };
     const soundPlayers = Object.fromEntries(Object.entries(soundFiles).map(([kind, file]) => {
       const player = new Audio(file);
-      player.preload = 'auto';
+      player.preload = kind === 'water' ? 'none' : 'auto';
+      if(kind === 'click') player.volume = 0.25;
       return [kind, player];
     }));
     function playSound(kind) {
@@ -76,7 +81,7 @@ const $ = id => document.getElementById(id);
       if(event.target.closest?.('.speaker-btn, .course-listen, [data-speak]')) return; // Pronunciation only.
       if(event.target.closest?.('#flashCard, #vocabPrev, #vocabNext, #vocabFlip, #vocabShuffle')) playSound('flashcard');
       else if(target?.matches?.('[data-level], [data-route="practice"], #practiceSet, #practiceMode')) playSound('level');
-      else playSound('click');
+      else if(target?.matches?.('#practicePrev, #practiceNext')) playSound('click');
     }, true);
     function closeSpace() { clearTimeout(spaceTimer); $('hamsterSpace').hidden = true; lastStudyAction = Date.now(); updateJourney(); }
     function launchSpace() {
@@ -116,6 +121,8 @@ const $ = id => document.getElementById(id);
     if(!parentCall) { $('hamsterParentOverlay').hidden = false; }
     $('hamsterWater').addEventListener('click', () => {
       if(activeSeconds < waterState.nextAt || waterState.boostLeft > 0) return;
+      soundPlayers.thirsty.pause();
+      playSound('water');
       waterState.boostLeft = 60;
       waterState.nextAt = activeSeconds + 300;
       lastStudyAction = Date.now();
@@ -178,7 +185,21 @@ const $ = id => document.getElementById(id);
       $('companionBar').style.width = progress + '%';
       syncStudyHamster();
       $('hamsterCompanion').classList.toggle('boosted', waterState.boostLeft > 0);
-      $('hamsterWater').disabled = activeSeconds < waterState.nextAt || waterState.boostLeft > 0;
+      const companion = $('hamsterCompanion');
+      const waterReady = activeSeconds >= waterState.nextAt && waterState.boostLeft === 0;
+      $('hamsterWater').disabled = !waterReady;
+      companion.classList.toggle('water-ready', waterReady);
+      if(!waterReady) {
+        waterReminderShown = false;
+        clearTimeout(waterAuraTimer);
+        companion.classList.remove('water-aura-active');
+      } else if(!waterReminderShown && !document.hidden && companion.classList.contains('visible')
+        && $('hamsterParentOverlay').hidden && $('hamsterSpace').hidden) {
+        waterReminderShown = true;
+        companion.classList.add('water-aura-active');
+        playSound('thirsty');
+        waterAuraTimer = setTimeout(() => companion.classList.remove('water-aura-active'), 10000);
+      }
       $('waterText').textContent = waterState.boostLeft > 0 ? 'Đang chạy x2 · ' + waterState.boostLeft + 's' : activeSeconds >= waterState.nextAt ? 'Cho hamster uống nước' : 'Còn ' + Math.ceil((waterState.nextAt - activeSeconds)/60) + ' phút để có nước';
     }
     document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); updateJourney(); }, {passive:true});
@@ -315,7 +336,7 @@ const $ = id => document.getElementById(id);
       const active = document.querySelector('.view.active')?.id;
       if(e.key==='ArrowRight') { if(active==='vocab') { playSound('flashcard'); vocabNext(); } else if(active==='practice') { playSound('click'); practiceNext(); } }
       if(e.key==='ArrowLeft') { if(active==='vocab') { playSound('flashcard'); vocabPrev(); } else if(active==='practice') { playSound('click'); practicePrev(); } }
-      if(e.code==='Space') { if(document.activeElement?.matches?.('button, a')) return; e.preventDefault(); if(active==='vocab' || active==='practice') playSound(active==='vocab' ? 'flashcard' : 'click'); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
+      if(e.code==='Space') { if(document.activeElement?.matches?.('button, a')) return; e.preventDefault(); if(active==='vocab') playSound('flashcard'); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
     });
 
 

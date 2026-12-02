@@ -355,3 +355,21 @@ MIT License, Copyright (c) fanishah (fattah) */
 .course-bank-item .course-listen{width:42px;min-height:42px;margin:0;padding:5px;text-align:center;background:#e9f7f8}
 .course-bank-item span{color:var(--muted)}
 @media(max-width:480px){.course-bank-item{grid-template-columns:42px minmax(70px,1fr) minmax(90px,1.2fr);gap:6px;padding:7px;font-size:14px}}
+
+/* Keep the water reminder on the entire hamster card. */
+.hamster-companion.aura-holo.water-ready {
+  border-color: transparent;
+  background: linear-gradient(#fffefe, #fffefe) padding-box,
+    linear-gradient(125deg, #f472b6, #fbbf24, #4ade80, #38bdf8, #a78bfa, #f472b6) border-box;
+  box-shadow: 0 0 12px #ec489966, 0 0 22px #38bdf855, 0 10px 25px #5a00162a;
+}
+.hamster-companion.aura-holo.water-aura-active {
+  animation: hamster-water-aura 2s ease-in-out 5;
+}
+@keyframes hamster-water-aura {
+  0%, 100% { box-shadow: 0 0 12px #ec489966, 0 0 22px #38bdf855, 0 10px 25px #5a00162a; }
+  50% { box-shadow: 0 0 19px #f472b6d9, 0 0 32px #a78bfaac, 0 0 42px #38bdf888; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hamster-companion.aura-holo.water-aura-active { animation: none; }
+}
