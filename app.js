@@ -58,7 +58,7 @@ const $ = id => document.getElementById(id);
         audioContext ||= new AudioContextClass();
         if(audioContext.state === 'suspended') audioContext.resume();
         const now = audioContext.currentTime;
-        const tones = kind === 'rocket' ? [[170,520,.56,.11],[240,780,.72,.08],[620,1050,.35,.045]] : [[520,690,.10,.065],[730,960,.16,.055]];
+        const tones = kind === 'rocket' ? [[170,520,.56,.11],[240,780,.72,.08],[620,1050,.35,.045]] : kind === 'click' ? [[430,350,.055,.045]] : [[520,690,.10,.065],[730,960,.16,.055]];
         tones.forEach(([from,to,duration,volume],i) => {
           const oscillator = audioContext.createOscillator();
           const gain = audioContext.createGain();
@@ -120,6 +120,7 @@ const $ = id => document.getElementById(id);
     const normalizeTerm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g,' ');
     function courseLevel(item) {
       const oxford = OXFORD_LEVEL_BY_ID[item.id];
+      if(item.level) return item.level === 'B1+' ? 'B1plus' : item.level;
       if (oxford === 'A1') return LEVEL_SECTIONS.A0.includes(Number(item.section)) ? 'A0' : 'A1';
       if (oxford === 'A2' || oxford === 'B1') return oxford;
       if (oxford === 'B2' || oxford === 'C1') return 'advanced';
@@ -127,14 +128,13 @@ const $ = id => document.getElementById(id);
     }
     function matchesLevel(item) {
       const target = selectedLevel || 'A0';
-      return courseLevel(item) === (target === 'B1plus' ? 'B1' : target);
+      return courseLevel(item) === target;
     }
     function levelVocabItems() {
       return VOCAB_DATA.filter(matchesLevel);
     }
     function levelPracticeItems() {
-      const terms = new Set(levelVocabItems().map(item => normalizeTerm(item.term)));
-      return PRACTICE_DATA.filter(item => terms.has(normalizeTerm(item.answer_text)));
+      return []; // Topic exercises are sourced from COURSE_EXERCISES.
     }
     // A 20 cm wheel at one revolution per second travels about 377 m per 10 minutes.
     const STAGE_SECONDS = 600;
@@ -198,10 +198,11 @@ const $ = id => document.getElementById(id);
       populateVocabSections();
       $('vocabSection').value = 'all';
       $('vocabSearch').value = '';
-      $('practiceSet').value = 'all';
-      $('practiceSearch').value = '';
+      $('practiceSet').value = '';
       filterVocab();
-      filterPractice();
+      filterPractice(level==='B1plus'?'B1+':level);
+      glossaryState.section=COURSE_SECTIONS.find(s=>s.level===(level==='B1plus'?'B1+':level))?.section||1;
+      renderGlossary();
       setRoute('vocab');
       updateJourney();
     }
@@ -229,10 +230,10 @@ const $ = id => document.getElementById(id);
       $('vocabBar').style.width = vocabProgress() + '%';
       if (!items.length) { $('flashCard').innerHTML = '<div class="empty">Không có thẻ nào khớp với bộ lọc này.</div>'; return; }
       const item = items[vocabState.index];
-      const example = getVocabExample(item);
+      const example = item.example || '';
       const exampleBlock = example ? `<div class="flash-example"><span class="flash-example-label">Ví dụ dễ áp dụng</span><p class="flash-example-sentence">${escapeHTML(example)}</p><div class="flash-example-vn">Đọc câu này thành tiếng để luyện phản xạ.</div></div>` : '';
       if (!vocabState.revealed) {
-        $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)} • ${escapeHTML(item.pos)} • ${OXFORD_LEVEL_BY_ID[item.id] ? 'Oxford ' + OXFORD_LEVEL_BY_ID[item.id] : 'Chưa đối chiếu Oxford'}</div><p class="term term-line"><span>${escapeHTML(item.term)}</span><span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span></p><p class="card-phonetic">${escapeHTML(item.phonetic)}</p><p class="speaker-note"><span class="dot"></span>Bấm loa để nghe phát âm tiếng Anh bằng giọng nữ nếu trình duyệt hỗ trợ</p><p class="hint">Bấm vào thẻ hoặc nhấn phím Space để xem nghĩa tiếng Việt.</p></div>`;
+        $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)} • ${escapeHTML(item.pos)} • Bộ 5.000 từ</div><p class="term term-line"><span>${escapeHTML(item.term)}</span><span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span></p><p class="card-phonetic">${escapeHTML(item.phonetic)}</p><p class="speaker-note"><span class="dot"></span>Bấm loa để nghe phát âm tiếng Anh bằng giọng nữ nếu trình duyệt hỗ trợ</p><p class="hint">Bấm vào thẻ hoặc nhấn phím Space để xem nghĩa tiếng Việt.</p></div>`;
         $('vocabFlip').textContent = 'Xem nghĩa tiếng Việt';
       } else {
         $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)}</div><p class="vi">${escapeHTML(item.vi)}</p><p class="small-info"><strong>${escapeHTML(item.term)}</strong> <span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span><br>${escapeHTML(item.phonetic)} • ${escapeHTML(item.pos)}</p>${exampleBlock}<p class="hint">Bấm lại để ẩn nghĩa tiếng Việt.</p></div>`;
@@ -245,7 +246,8 @@ const $ = id => document.getElementById(id);
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       if(!voices || !voices.length) return null;
       const englishVoices = voices.filter(v => /^en[-_]/i.test(v.lang || ''));
-      const voicePool = englishVoices.length ? englishVoices : voices;
+      const usVoices = englishVoices.filter(v => /^en-US/i.test(v.lang || ''));
+       const voicePool = usVoices.length ? usVoices : englishVoices.length ? englishVoices : voices;
       const femaleVoiceNames = [
         'Samantha','Ava','Allison','Susan','Victoria','Karen','Moira','Tessa','Fiona','Serena',
         'Microsoft Aria','Microsoft Jenny','Microsoft Zira','Google US English','Google UK English Female',
@@ -261,6 +263,7 @@ const $ = id => document.getElementById(id);
       refreshPreferredEnglishVoice();
       window.speechSynthesis.onvoiceschanged = refreshPreferredEnglishVoice;
     }
+    function playSelectionSound() { playSound('click'); }
     function speakCurrentVocab(event) {
       if(event) { event.preventDefault(); event.stopPropagation(); }
       if(!vocabState.items.length) return;
@@ -294,60 +297,14 @@ const $ = id => document.getElementById(id);
         speakCurrentVocab(event);
       }
     }
-    function vocabNext() { if(!vocabState.items.length) return; vocabState.index=(vocabState.index+1)%vocabState.items.length; vocabState.revealed=false; renderVocab(); maybeShowSpace(); }
-    function vocabPrev() { if(!vocabState.items.length) return; vocabState.index=(vocabState.index-1+vocabState.items.length)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
-    function vocabToggle() { if(!vocabState.items.length) return; vocabState.revealed=!vocabState.revealed; renderVocab(); }
-    function vocabShuffle() { if(vocabState.items.length<2) return; let idx=Math.floor(Math.random()*vocabState.items.length); if(idx===vocabState.index) idx=(idx+1)%vocabState.items.length; vocabState.index=idx; vocabState.revealed=false; renderVocab(); }
+    function vocabNext() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.index=(vocabState.index+1)%vocabState.items.length; vocabState.revealed=false; renderVocab(); maybeShowSpace(); }
+    function vocabPrev() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.index=(vocabState.index-1+vocabState.items.length)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
+    function vocabToggle() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.revealed=!vocabState.revealed; renderVocab(); }
+    function vocabShuffle() { if(vocabState.items.length<2) return; playSelectionSound(); let idx=Math.floor(Math.random()*vocabState.items.length); if(idx===vocabState.index) idx=(idx+1)%vocabState.items.length; vocabState.index=idx; vocabState.revealed=false; renderVocab(); }
     $('vocabSection').addEventListener('input', filterVocab); $('vocabSearch').addEventListener('input', filterVocab);
     $('flashCard').addEventListener('click', handleFlashCardClick); $('flashCard').addEventListener('keydown', handleFlashCardKeydown); $('vocabFlip').addEventListener('click', vocabToggle); $('vocabNext').addEventListener('click', vocabNext); $('vocabPrev').addEventListener('click', vocabPrev); $('vocabShuffle').addEventListener('click', vocabShuffle);
 
-    const practiceState = { index:0, items:[], revealed:false, selected:null, shuffled:false };
-    function populatePracticeSets() {
-      const sets = Math.ceil(PRACTICE_DATA.length / 100);
-      $('practiceSet').innerHTML = '<option value="all">Tất cả bộ câu hỏi</option>' + Array.from({length:sets}, (_,i)=>`<option value="${i+1}">Bộ ${i+1} — Câu ${i*100+1}-${Math.min((i+1)*100,PRACTICE_DATA.length)}</option>`).join('');
-    }
-    function currentPracticeList() {
-      const set = $('practiceSet').value;
-      const q = $('practiceSearch').value.trim().toLowerCase();
-      const allowed = new Set(levelPracticeItems().map(item => item.id));
-      return PRACTICE_DATA.filter(item => {
-        const setOK = allowed.has(item.id) && (set === 'all' || item.set === Number(set));
-        const text = `${item.id} ${item.prompt} ${item.original_prompt} ${item.A} ${item.B} ${item.C} ${item.answer_text}`.toLowerCase();
-        return setOK && (!q || text.includes(q));
-      });
-    }
-    function filterPractice() { practiceState.items=currentPracticeList(); practiceState.index=0; practiceState.revealed=false; practiceState.selected=null; practiceState.shuffled=false; renderPractice(); }
-    function practiceProgress() { return practiceState.items.length ? ((practiceState.index+1)/practiceState.items.length)*100 : 0; }
-    function renderPractice() {
-      const items = practiceState.items;
-      $('practiceCount').textContent = items.length ? `${practiceState.index+1} / ${items.length} câu` : '0 câu';
-      $('practiceBar').style.width = practiceProgress() + '%';
-      if(!items.length) { $('practiceCard').innerHTML = '<div class="empty">Không có câu hỏi nào khớp với bộ lọc này.</div>'; return; }
-      const item = items[practiceState.index];
-      const show = practiceState.revealed || practiceState.selected;
-      const optionHTML = ['A','B','C'].map(letter => {
-        let cls='answer';
-        if(show) {
-          if(letter === item.answer) cls += ' correct';
-          else if(letter === practiceState.selected) cls += ' wrong';
-          else cls += ' muted';
-        }
-        return `<button class="${cls}" data-answer="${letter}"><span class="letter">${letter}</span><span>${escapeHTML(item[letter])}</span></button>`;
-      }).join('');
-      const result = show ? `<div class="result"><strong>Đáp án: ${item.answer} — ${escapeHTML(item.answer_text)}</strong><br>Đọc lại cả câu hỏi và đáp án đúng thành tiếng một lần.</div>` : '';
-      $('practiceCard').innerHTML = `<div><div class="week-tag">Câu ${item.id} • Bộ ${item.set}</div><p class="question">${escapeHTML(item.prompt)}</p><div class="answers">${optionHTML}</div>${result}</div>`;
-      document.querySelectorAll('.answer').forEach(btn => btn.addEventListener('click', () => { practiceState.selected = btn.dataset.answer; practiceState.revealed=true; renderPractice(); }));
-      $('practiceReveal').textContent = show ? 'Ẩn đáp án' : 'Xem đáp án';
-    }
-    function practiceNext() { if(!practiceState.items.length) return; practiceState.index=(practiceState.index+1)%practiceState.items.length; practiceState.revealed=false; practiceState.selected=null; renderPractice(); }
-    function practicePrev() { if(!practiceState.items.length) return; practiceState.index=(practiceState.index-1+practiceState.items.length)%practiceState.items.length; practiceState.revealed=false; practiceState.selected=null; renderPractice(); }
-    function practiceToggle() { if(!practiceState.items.length) return; practiceState.revealed=!practiceState.revealed; practiceState.selected=null; renderPractice(); }
-    function shuffleArray(arr) { const copy=[...arr]; for(let i=copy.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; } return copy; }
-    function practiceShuffle() { practiceState.items=shuffleArray(currentPracticeList()); practiceState.index=0; practiceState.revealed=false; practiceState.selected=null; practiceState.shuffled=true; renderPractice(); }
-    function practiceReset() { practiceState.items=currentPracticeList(); practiceState.index=0; practiceState.revealed=false; practiceState.selected=null; practiceState.shuffled=false; renderPractice(); }
-    populatePracticeSets();
-    $('practiceSet').addEventListener('input', filterPractice); $('practiceSearch').addEventListener('input', filterPractice);
-    $('practiceReveal').addEventListener('click', practiceToggle); $('practiceNext').addEventListener('click', practiceNext); $('practicePrev').addEventListener('click', practicePrev); $('practiceShuffle').addEventListener('click', practiceShuffle); $('practiceReset').addEventListener('click', practiceReset);
+    const {filterPractice,practiceNext,practicePrev,practiceToggle} = initCoursePractice({$,escapeHTML,playChoice:playSelectionSound,speakText});
     document.addEventListener('keydown', e => {
       const tag = document.activeElement.tagName;
       if(['INPUT','SELECT','TEXTAREA'].includes(tag)) return;
@@ -386,7 +343,7 @@ const $ = id => document.getElementById(id);
     }
     function renderGlossaryToc() {
       const q = $('glossarySearch')?.value.trim().toLowerCase() || '';
-      $('glossaryToc').innerHTML = glossarySections.map(sec => {
+      $('glossaryToc').innerHTML = glossarySections.filter(sec=>!selectedLevel||sec.level===(selectedLevel==='B1plus'?'B1+':selectedLevel)).map(sec => {
         const total = glossaryItems.filter(item => item.section === sec.section && glossaryMatches(item, q)).length;
         const active = sec.section === glossaryState.section ? ' active' : '';
         return `<button class="toc-row${active}" data-glossary-section="${sec.section}"><strong>${sec.section}. ${escapeHTML(sec.topic)}</strong><span>${total || sec.count} terms</span></button>`;
@@ -395,7 +352,7 @@ const $ = id => document.getElementById(id);
     function renderGlossary() {
       if(!$('glossaryRows')) return;
       const q = $('glossarySearch').value.trim().toLowerCase();
-      const sec = glossarySections.find(s => s.section === glossaryState.section) || glossarySections[0];
+      const sec = glossarySections.find(s => s.section === glossaryState.section) || glossarySections.find(s=>s.level===(selectedLevel==='B1plus'?'B1+':selectedLevel)) || glossarySections[0];
       const rows = glossaryItems.filter(item => item.section === glossaryState.section && glossaryMatches(item, q));
       $('glossaryTitle').textContent = sec ? `${sec.section}. ${sec.topic}` : 'Bảng từ vựng';
       $('glossaryMeta').innerHTML = `<span class="pill">${rows.length} / ${sec?.count || rows.length} terms</span><span class="pill">Click 🔊 để nghe phát âm</span>`;
@@ -414,7 +371,7 @@ const $ = id => document.getElementById(id);
           </td>
           <td>
             <div class="vi-meaning">${escapeHTML(item.vi || 'Nghĩa đang cập nhật')}</div>
-            <div class="example-line"><strong>Example:</strong> ${escapeHTML(item.example || '')}</div>
+            ${item.example ? `<div class="example-line"><strong>Example:</strong> ${escapeHTML(item.example)}</div>` : ''}
           </td>
         </tr>`).join('') : '<tr><td colspan="2"><div class="empty">Không có thuật ngữ nào khớp với tìm kiếm này.</div></td></tr>';
       renderGlossaryToc();
@@ -582,4 +539,5 @@ const $ = id => document.getElementById(id);
     }
 
     if(selectedLevel) { $('vocabLevelLabel').textContent = 'Trình độ ' + LEVEL_LABEL[selectedLevel]; $('practiceLevelLabel').textContent = 'Trình độ ' + LEVEL_LABEL[selectedLevel]; }
-    populateVocabSections(); filterVocab(); filterPractice(); renderGlossary(); renderResources();
+    populateVocabSections(); filterVocab(); filterPractice(selectedLevel==='B1plus'?'B1+':selectedLevel || 'A0'); if(selectedLevel) glossaryState.section=COURSE_SECTIONS.find(s=>s.level===(selectedLevel==='B1plus'?'B1+':selectedLevel))?.section||1; renderGlossary(); renderResources();
+    document.querySelectorAll('[data-route="practice"]').forEach(btn=>btn.addEventListener('click',()=>filterPractice(selectedLevel==='B1plus'?'B1+':selectedLevel||'A0',$('vocabSection').value==='all'?undefined:$('vocabSection').value)));
