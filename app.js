@@ -50,30 +50,32 @@ const $ = id => document.getElementById(id);
     waterState.boostLeft = Math.max(0,Math.min(60,Number(waterState.boostLeft) || 0));
     waterState.bonusMeters = Math.max(0,Number(waterState.bonusMeters) || 0);
     function saveWater() { localStorage.setItem(WATER_KEY,JSON.stringify(waterState)); }
-    let audioContext;
+    const soundFiles = {
+      click: 'assets/click-next.wav',
+      flashcard: 'assets/flashcard-next.wav',
+      level: 'assets/level-or-practice.wav',
+      rocket: 'assets/rocket-whoosh.wav'
+    };
+    const soundPlayers = Object.fromEntries(Object.entries(soundFiles).map(([kind, file]) => {
+      const player = new Audio(file);
+      player.preload = 'auto';
+      return [kind, player];
+    }));
     function playSound(kind) {
+      const player = soundPlayers[kind];
+      if(!player) return;
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if(!AudioContextClass) return;
-        audioContext ||= new AudioContextClass();
-        if(audioContext.state === 'suspended') audioContext.resume();
-        const now = audioContext.currentTime;
-        const tones = kind === 'rocket' ? [[170,520,.56,.11],[240,780,.72,.08],[620,1050,.35,.045]] : kind === 'click' ? [[430,350,.055,.045]] : [[520,690,.10,.065],[730,960,.16,.055]];
-        tones.forEach(([from,to,duration,volume],i) => {
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          oscillator.type = kind === 'rocket' ? 'sawtooth' : 'sine';
-          const at = now + (kind === 'rocket' ? i*.19 : i*.105);
-          oscillator.frequency.setValueAtTime(from,at);
-          oscillator.frequency.exponentialRampToValueAtTime(to,at+duration);
-          gain.gain.setValueAtTime(.0001,at);
-          gain.gain.exponentialRampToValueAtTime(volume,at+.025);
-          gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-          oscillator.connect(gain).connect(audioContext.destination);
-          oscillator.start(at); oscillator.stop(at+duration+.02);
-        });
-      } catch (_) { /* Audio may be unavailable or blocked by the browser. */ }
+        player.pause();
+        player.currentTime = 0;
+        void player.play().catch(() => {});
+      } catch (_) { /* Browsers may block audio until the learner interacts. */ }
     }
+    document.addEventListener('click', event => {
+      const target = event.target.closest?.('button, a, select, input, [role="button"]');
+      if(target?.id === 'vocabNext') playSound('flashcard');
+      else if(target?.matches?.('[data-level], [data-route="practice"]')) playSound('level');
+      else playSound('click');
+    }, true);
     function closeSpace() { clearTimeout(spaceTimer); $('hamsterSpace').hidden = true; lastStudyAction = Date.now(); updateJourney(); }
     function launchSpace() {
       clearTimeout(spaceTimer);
@@ -190,7 +192,6 @@ const $ = id => document.getElementById(id);
     updateJourney();
     window.addEventListener('pagehide', () => { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); });
     function chooseLevel(level) {
-      playSound('level');
       selectedLevel = level;
       localStorage.setItem(LEVEL_KEY, level);
       lastStudyAction = Date.now();
@@ -264,7 +265,7 @@ const $ = id => document.getElementById(id);
       refreshPreferredEnglishVoice();
       window.speechSynthesis.onvoiceschanged = refreshPreferredEnglishVoice;
     }
-    function playSelectionSound() { playSound('click'); }
+    function playSelectionSound() { /* Pointer clicks are handled once by the document listener. */ }
     function speakCurrentVocab(event) {
       if(event) { event.preventDefault(); event.stopPropagation(); }
       if(!vocabState.items.length) return;
@@ -310,9 +311,9 @@ const $ = id => document.getElementById(id);
       const tag = document.activeElement.tagName;
       if(['INPUT','SELECT','TEXTAREA'].includes(tag)) return;
       const active = document.querySelector('.view.active')?.id;
-      if(e.key==='ArrowRight') active==='vocab' ? vocabNext() : active==='practice' ? practiceNext() : null;
-      if(e.key==='ArrowLeft') active==='vocab' ? vocabPrev() : active==='practice' ? practicePrev() : null;
-      if(e.code==='Space') { if(document.activeElement?.classList?.contains('speaker-btn')) return; e.preventDefault(); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
+      if(e.key==='ArrowRight') { if(active==='vocab') { playSound('flashcard'); vocabNext(); } else if(active==='practice') { playSound('click'); practiceNext(); } }
+      if(e.key==='ArrowLeft') { if(active==='vocab') { playSound('click'); vocabPrev(); } else if(active==='practice') { playSound('click'); practicePrev(); } }
+      if(e.code==='Space') { if(document.activeElement?.classList?.contains('speaker-btn')) return; e.preventDefault(); if(active==='vocab' || active==='practice') playSound('click'); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
     });
 
 
