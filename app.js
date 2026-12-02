@@ -175,8 +175,9 @@ const $ = id => document.getElementById(id);
     function currentPracticeList() {
       const set = $('practiceSet').value;
       const q = $('practiceSearch').value.trim().toLowerCase();
+      const allowed = new Set(levelPracticeItems().map(item => item.id));
       return PRACTICE_DATA.filter(item => {
-        const setOK = levelPracticeItems().includes(item) && (set === 'all' || item.set === Number(set));
+        const setOK = allowed.has(item.id) && (set === 'all' || item.set === Number(set));
         const text = `${item.id} ${item.prompt} ${item.original_prompt} ${item.A} ${item.B} ${item.C} ${item.answer_text}`.toLowerCase();
         return setOK && (!q || text.includes(q));
       });
