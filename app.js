@@ -31,10 +31,24 @@ const $ = id => document.getElementById(id);
     const LEVEL_LABEL = {A0:'A0 · Bắt đầu',A1:'A1 · Quen dần',A2:'A2 · Mở rộng',B1:'B1 · Tự tin',B1plus:'B1+ · Thử thách'};
     const LEVEL_KEY = 'cungmy_study_level_v1';
     const JOURNEY_KEY = 'cungmy_active_seconds_v1';
+    const WATER_KEY = 'cungmy_hamster_water_v1';
     let selectedLevel = localStorage.getItem(LEVEL_KEY) || '';
     if(!LEVEL_SECTIONS[selectedLevel]) selectedLevel = '';
     let activeSeconds = Number(localStorage.getItem(JOURNEY_KEY)) || 0;
     let lastStudyAction = 0;
+    let waterState;
+    try { waterState = JSON.parse(localStorage.getItem(WATER_KEY)) || {}; } catch { waterState = {}; }
+    waterState.nextAt = Number.isFinite(Number(waterState.nextAt)) && Number(waterState.nextAt) > 0 ? Number(waterState.nextAt) : 300;
+    waterState.boostLeft = Math.max(0,Math.min(60,Number(waterState.boostLeft) || 0));
+    waterState.bonusMeters = Math.max(0,Number(waterState.bonusMeters) || 0);
+    function saveWater() { localStorage.setItem(WATER_KEY,JSON.stringify(waterState)); }
+    $('hamsterWater').addEventListener('click', () => {
+      if(activeSeconds < waterState.nextAt || waterState.boostLeft > 0) return;
+      waterState.boostLeft = 60;
+      waterState.nextAt = activeSeconds + 300;
+      lastStudyAction = Date.now();
+      saveWater(); updateJourney();
+    });
     const normalizeTerm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g,' ');
     function courseLevel(item) {
       const oxford = OXFORD_LEVEL_BY_ID[item.id];
@@ -62,7 +76,7 @@ const $ = id => document.getElementById(id);
     function updateJourney() {
       const completed = Math.floor(activeSeconds / STAGE_SECONDS);
       const remaining = STAGE_SECONDS - activeSeconds % STAGE_SECONDS;
-      const distance = completed * STAGE_METERS;
+      const distance = completed * STAGE_METERS + Math.floor(waterState.bonusMeters);
       const progress = Math.round((activeSeconds % STAGE_SECONDS) / STAGE_SECONDS * 100);
       const left = Math.ceil(remaining / 60);
       const distanceLabel = distance >= 1000 ? (distance / 1000).toFixed(2).replace(/0+$/,'').replace(/\\.$/,'') + ' km' : distance + ' m';
@@ -72,6 +86,9 @@ const $ = id => document.getElementById(id);
       $('companionProgress').textContent = 'Còn ' + left + ' phút đến chặng tiếp theo';
       $('companionBar').style.width = progress + '%';
       $('hamsterCompanion').classList.toggle('visible', Boolean(selectedLevel) && document.querySelector('.view.active')?.id !== 'home');
+      $('hamsterCompanion').classList.toggle('boosted', waterState.boostLeft > 0);
+      $('hamsterWater').disabled = activeSeconds < waterState.nextAt || waterState.boostLeft > 0;
+      $('waterText').textContent = waterState.boostLeft > 0 ? 'Đang chạy x2 · ' + waterState.boostLeft + 's' : activeSeconds >= waterState.nextAt ? 'Cho hamster uống nước' : 'Còn ' + Math.ceil((waterState.nextAt - activeSeconds)/60) + ' phút để có nước';
     }
     document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); }, {passive:true});
     document.addEventListener('keydown', () => { lastStudyAction = Date.now(); });
@@ -79,11 +96,12 @@ const $ = id => document.getElementById(id);
       if(!selectedLevel || document.hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id)) return;
       if(Date.now() - lastStudyAction > 90000) return;
       activeSeconds++;
-      if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) localStorage.setItem(JOURNEY_KEY,String(activeSeconds));
+      if(waterState.boostLeft > 0) { waterState.boostLeft--; waterState.bonusMeters += Math.PI * .2; }
+      if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); }
       updateJourney();
     },1000);
     updateJourney();
-    window.addEventListener('pagehide', () => localStorage.setItem(JOURNEY_KEY,String(activeSeconds)));
+    window.addEventListener('pagehide', () => { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); });
     function chooseLevel(level) {
       selectedLevel = level;
       localStorage.setItem(LEVEL_KEY, level);
