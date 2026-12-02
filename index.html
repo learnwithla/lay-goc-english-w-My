@@ -6,7 +6,7 @@
   <title>Ôn Tập Từ Vựng Cùng My</title>
   <meta name="description" content="Ôn tập 3000 từ vựng tiếng Anh có phiên âm và 6.000 câu hỏi A/B/C cho người mất gốc." />
   <meta property="og:image" content="og-img.png" />
-  <link rel="stylesheet" href="styles.css?v=20261202-planet1" />
+  <link rel="stylesheet" href="styles.css?v=20261203-course1" />
 </head>
 <body>
   <!-- From Uiverse.io by Dennyhml - https://uiverse.io/Dennyhml/grumpy-squid-93
@@ -78,7 +78,7 @@
 
       <section id="vocab" class="view"><div class="level-strip"><span id="vocabLevelLabel">Trình độ A0</span><button data-route="home" class="text-link">Đổi trình độ</button><button data-route="practice" class="text-link">Luyện tập →</button></div>
         <h2 class="page-title">Thẻ Học Từ Vựng</h2>
-        <p class="page-subtitle">Chọn một chủ đề và học bằng thẻ. A0 là lộ trình nhập môn của trung tâm; Oxford bắt đầu từ A1. Nhãn Oxford chỉ hiện trên mục đã khớp cả từ và loại từ. Các mục còn lại đang chờ rà soát. Mặt trước hiển thị từ tiếng Anh và phiên âm; mặt sau hiển thị nghĩa tiếng Việt.</p>
+        <p class="page-subtitle">5.000 từ theo A0–B1+ và chủ đề. Chọn chủ đề, học từng từ bằng thẻ, nghe phát âm Anh–Mỹ rồi chuyển sang bài ôn cùng chủ đề.</p>
         <div class="toolbar">
           <div class="filters">
             <select id="vocabSection" aria-label="Lọc từ vựng theo chủ đề"></select>
@@ -100,11 +100,10 @@
 
       <section id="practice" class="view"><div class="level-strip"><span id="practiceLevelLabel">Trình độ A0</span><button data-route="home" class="text-link">Đổi trình độ</button><button data-route="vocab" class="text-link">← Học thẻ</button></div>
         <h2 class="page-title">Ôn lại từ vựng</h2>
-        <p class="page-subtitle">Các câu hỏi được lọc theo trình độ đã chọn. Chọn A/B/C, xem đáp án và đọc từ đúng thành tiếng.</p>
+        <p class="page-subtitle">Chọn chủ đề để làm từng câu một. Ghép cặp, điền từ, nghe IPA, chọn loại từ và viết/nói theo tình huống. Bài tự chấm chỉ hiện đáp án sau khi nộp; bài mở cần giáo viên nhận xét.</p>
         <div class="toolbar">
           <div class="filters">
-            <select id="practiceSet" aria-label="Lọc câu hỏi theo bộ"></select>
-            <input id="practiceSearch" type="search" placeholder="Tìm câu hỏi, đáp án hoặc từ khóa..." aria-label="Tìm câu hỏi luyện tập" />
+            <select id="practiceSet" aria-label="Chọn chủ đề bài tập"></select>
           </div>
           <span class="pill" id="practiceCount"></span>
         </div>
@@ -113,10 +112,10 @@
           <div class="study-card" id="practiceCard"></div>
           <div class="controls">
             <button class="btn secondary" id="practicePrev">Trước</button>
-            <button class="btn" id="practiceReveal">Xem đáp án</button>
+            <button class="btn" id="practiceReveal">Nộp bài</button>
             <button class="btn secondary" id="practiceNext">Tiếp</button>
-            <button class="btn secondary" id="practiceShuffle">Trộn câu hỏi</button>
-            <button class="btn secondary" id="practiceReset">Theo thứ tự</button>
+            <button class="btn secondary" id="practiceShuffle" hidden>Làm lại câu sai</button>
+            <button class="btn secondary" id="practiceReset" hidden>Làm lại toàn bộ</button>
           </div>
         </div>
       </section>
@@ -124,7 +123,7 @@
 
       <section id="glossary" class="view">
         <h2 class="page-title">Bảng Từ Vựng Theo Chủ Đề</h2>
-        <p class="page-subtitle">Chọn một chủ đề trong Flip Cards để mở toàn bộ bảng từ vựng của chủ đề đó. Mỗi dòng có từ tiếng Anh, IPA, nút loa phát âm, nghĩa tiếng Việt và một câu ví dụ thật đơn giản.</p>
+        <p class="page-subtitle">Tra từ theo chủ đề và trình độ đã chọn. Mỗi dòng có từ tiếng Anh, IPA Anh–Mỹ, nút nghe và nghĩa tiếng Việt.</p>
         <div class="toolbar">
           <div class="filters">
             <input id="glossarySearch" type="search" placeholder="Tìm từ tiếng Anh, IPA, nghĩa tiếng Việt hoặc ví dụ..." aria-label="Tìm từ vựng" />
@@ -216,9 +215,14 @@
     </div>
     <div class="my-space-copy"><h2 id="hamsterSpaceTitle">Hamster đã bay lên vũ trụ!</h2><p>Bản thử: học 30 giây rồi bấm Next để cất cánh. Cả hai giỏi quá!</p><button type="button" id="closeHamsterSpace">Tiếp tục học</button></div>
   </div>
-  <script src="vocab-data.js?v=20261202-levels1"></script>
-  <script src="practice-data.js?v=20261202-levels1"></script>
+  <script src="course-words.js?v=20261203-course1"></script>
+  <script src="course-exercises-A0.js?v=20261203-course1"></script>
+  <script src="course-exercises-A1.js?v=20261203-course1"></script>
+  <script src="course-exercises-A2.js?v=20261203-course1"></script>
+  <script src="course-exercises-B1.js?v=20261203-course1"></script>
+  <script src="course-exercises-B1plus.js?v=20261203-course1"></script>
+  <script src="course-practice-ui.js?v=20261203-course1"></script>
   <script src="oxford-meta.js?v=20261202-oxford1"></script>
-  <script src="app.js?v=20261202-planet3"></script>
+  <script src="app.js?v=20261203-course1"></script>
 </body>
 </html>
