@@ -305,3 +305,41 @@ MIT License, Copyright (c) fanishah (fattah) */
 .my-space-overlay{width:100vw;height:100dvh;min-height:100vh}
 @media(max-width:600px){.my-space-planet-one{left:6%;top:18%;scale:.65}.my-space-planet-two{right:8%;top:55%;scale:.45}.my-space-copy{margin-bottom:8vh}}
 @media(prefers-reduced-motion:reduce){.my-space-planet::before,.my-space-planet::after{animation:none}}
+
+
+/* One question per screen for the topic practice flow. */
+#practice .study-wrap{max-width:850px;margin-inline:auto}
+#practiceCard{min-height:360px;text-align:left;padding:clamp(20px,4vw,36px)}
+.course-question h3{font-size:clamp(25px,5vw,34px);margin:18px 0 10px}
+.course-prompt{font-size:clamp(17px,2.5vw,21px);line-height:1.65;white-space:normal}
+.course-hint{font-size:14px;line-height:1.5;color:var(--muted)}
+.course-match{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.course-match>div,.course-choices,.course-review-list{display:grid;gap:10px}
+.course-choices{grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0}
+.course-choice,.course-listen{width:100%;border:2px solid #d9d1e9;background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;min-height:52px;text-align:left;cursor:pointer;font-size:16px;line-height:1.4}
+.course-choice:hover,.course-choice:focus-visible,.course-listen:hover{border-color:var(--purple)}
+.course-choice.active{border-color:#6a4bc5;background:#eee9ff}
+.course-choice.paired{background:#edf8f4}
+.course-listen{width:auto;margin:8px 0 18px;background:#e9f7f8}
+.course-label{display:grid;gap:8px;margin:18px 0;font-weight:750}
+.course-label input,.course-label select,.course-label textarea{width:100%;border:2px solid #d9d1e9;border-radius:14px;background:#fff;color:var(--ink);padding:14px 16px;min-height:50px;outline:none;font:inherit;line-height:1.5}
+.course-label textarea{resize:vertical;min-height:125px}
+.course-label :is(input,select,textarea):focus{border-color:var(--purple);box-shadow:0 0 0 3px #eadfff}
+.course-feedback,.course-alert{border-radius:16px;padding:14px 18px;line-height:1.5;margin:20px 0;background:#fff3df}
+.course-feedback p{margin:6px 0 0}
+.course-good{background:#e7f5ec}.course-bad{background:#fff0e8}
+.course-summary h3{font-size:clamp(25px,4vw,35px);margin:0 0 14px}
+.course-summary p{line-height:1.55}
+.course-review-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px;overflow:auto;margin:20px 0}
+#practice .controls{flex-wrap:wrap}
+#practice .controls button{min-height:48px}
+#practice .controls button:disabled{opacity:.45;cursor:not-allowed}
+#practice .controls button[hidden]{display:none}
+@media(max-width:650px){
+  #practiceCard{padding:20px 16px}
+  .course-match{gap:8px}
+  .course-choice{font-size:14px;padding:12px;min-height:54px}
+  .course-review-list{grid-template-columns:1fr}
+  #practice .controls{display:grid;grid-template-columns:1fr 1fr}
+  #practiceReveal{grid-column:1/-1;grid-row:1}
+}
