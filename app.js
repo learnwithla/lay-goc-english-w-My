@@ -12,6 +12,7 @@ const $ = id => document.getElementById(id);
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === route));
       document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('active', b.dataset.route === route));
       location.hash = route;
+      $('hamsterCompanion')?.classList.toggle('visible', route !== 'home' && Boolean(localStorage.getItem('cungmy_study_level_v1')));
       window.scrollTo({top:0, behavior:'smooth'});
     }
     document.querySelectorAll('[data-route]').forEach(el => el.addEventListener('click', () => setRoute(el.dataset.route)));
@@ -42,9 +43,24 @@ const $ = id => document.getElementById(id);
       const terms = new Set(levelVocabItems().map(item => normalizeTerm(item.term)));
       return PRACTICE_DATA.filter(item => terms.has(normalizeTerm(item.answer_text)));
     }
+    // A 20 cm wheel at one revolution per second travels about 377 m per 10 minutes.
+    const STAGE_SECONDS = 600;
+    const STAGE_METERS = Math.round(Math.PI * .2 * STAGE_SECONDS);
+    const companionWheel = $('companionWheel');
+    companionWheel.appendChild(document.querySelector('.my-hamster-scene').cloneNode(true));
     function updateJourney() {
-      if($('journeyDistance')) $('journeyDistance').textContent = (activeSeconds * .2).toFixed(1).replace('.0','') + ' m';
-      if($('journeyTime')) $('journeyTime').textContent = Math.floor(activeSeconds / 60) + ' phút học tập trung';
+      const completed = Math.floor(activeSeconds / STAGE_SECONDS);
+      const remaining = STAGE_SECONDS - activeSeconds % STAGE_SECONDS;
+      const distance = completed * STAGE_METERS;
+      const progress = Math.round((activeSeconds % STAGE_SECONDS) / STAGE_SECONDS * 100);
+      const left = Math.ceil(remaining / 60);
+      const distanceLabel = distance >= 1000 ? (distance / 1000).toFixed(2).replace(/0+$/,'').replace(/\\.$/,'') + ' km' : distance + ' m';
+      $('journeyDistance').textContent = distanceLabel;
+      $('journeyTime').textContent = Math.floor(activeSeconds / 60) + ' phút học tập trung · còn ' + left + ' phút đến chặng tiếp theo';
+      $('companionDistance').textContent = distanceLabel;
+      $('companionProgress').textContent = 'Còn ' + left + ' phút đến chặng tiếp theo';
+      $('companionBar').style.width = progress + '%';
+      $('hamsterCompanion').classList.toggle('visible', Boolean(selectedLevel) && document.querySelector('.view.active')?.id !== 'home');
     }
     document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); }, {passive:true});
     document.addEventListener('keydown', () => { lastStudyAction = Date.now(); });
@@ -52,10 +68,11 @@ const $ = id => document.getElementById(id);
       if(!selectedLevel || document.hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id)) return;
       if(Date.now() - lastStudyAction > 90000) return;
       activeSeconds++;
-      if(activeSeconds % 5 === 0) localStorage.setItem(JOURNEY_KEY,String(activeSeconds));
+      if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) localStorage.setItem(JOURNEY_KEY,String(activeSeconds));
       updateJourney();
     },1000);
     updateJourney();
+    window.addEventListener('pagehide', () => localStorage.setItem(JOURNEY_KEY,String(activeSeconds)));
     function chooseLevel(level) {
       selectedLevel = level;
       localStorage.setItem(LEVEL_KEY, level);
@@ -70,6 +87,7 @@ const $ = id => document.getElementById(id);
       filterVocab();
       filterPractice();
       setRoute('vocab');
+      updateJourney();
     }
     document.querySelectorAll('[data-level]').forEach(button => button.addEventListener('click', () => chooseLevel(button.dataset.level)));
 
