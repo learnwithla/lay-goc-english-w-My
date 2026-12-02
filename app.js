@@ -32,16 +32,46 @@ const $ = id => document.getElementById(id);
     const LEVEL_KEY = 'cungmy_study_level_v1';
     const JOURNEY_KEY = 'cungmy_active_seconds_v1';
     const WATER_KEY = 'cungmy_hamster_water_v1';
+    const PARENT_KEY = 'cungmy_hamster_call_v1';
+    const SPACE_KEY = 'cungmy_space_milestone_v1';
     let selectedLevel = localStorage.getItem(LEVEL_KEY) || '';
     if(!LEVEL_SECTIONS[selectedLevel]) selectedLevel = '';
     let activeSeconds = Number(localStorage.getItem(JOURNEY_KEY)) || 0;
     let lastStudyAction = 0;
+    let parentCall = localStorage.getItem(PARENT_KEY) || '';
+    let spaceSeen = localStorage.getItem(SPACE_KEY) === 'done';
     let waterState;
     try { waterState = JSON.parse(localStorage.getItem(WATER_KEY)) || {}; } catch { waterState = {}; }
     waterState.nextAt = Number.isFinite(Number(waterState.nextAt)) && Number(waterState.nextAt) > 0 ? Number(waterState.nextAt) : 300;
     waterState.boostLeft = Math.max(0,Math.min(60,Number(waterState.boostLeft) || 0));
     waterState.bonusMeters = Math.max(0,Number(waterState.bonusMeters) || 0);
     function saveWater() { localStorage.setItem(WATER_KEY,JSON.stringify(waterState)); }
+    function closeSpace() { $('hamsterSpace').hidden = true; lastStudyAction = Date.now(); updateJourney(); }
+    function maybeShowSpace() {
+      if(spaceSeen || activeSeconds < 3600 || !$('hamsterParentOverlay').hidden) return;
+      spaceSeen = true;
+      localStorage.setItem(SPACE_KEY,'done');
+      $('hamsterSpace').hidden = false;
+      $('closeHamsterSpace').focus();
+      setTimeout(() => { if(!$('hamsterSpace').hidden) closeSpace(); },12000);
+    }
+    function setParentCall(value) {
+      parentCall = String(value || 'Bạn').trim().slice(0,24) || 'Bạn';
+      localStorage.setItem(PARENT_KEY,parentCall);
+      $('hamsterParentOverlay').hidden = true;
+      updateJourney();
+      maybeShowSpace();
+    }
+    document.querySelectorAll('[data-parent-call]').forEach(button => button.addEventListener('click', () => setParentCall(button.dataset.parentCall)));
+    $('saveHamsterName').addEventListener('click', () => {
+      const name = $('hamsterName').value.trim();
+      if(name) setParentCall(name); else $('hamsterName').focus();
+    });
+    $('hamsterName').addEventListener('keydown', event => { if(event.key === 'Enter') { event.preventDefault(); $('saveHamsterName').click(); } });
+    $('skipHamsterCall').addEventListener('click', () => setParentCall('Bạn'));
+    $('changeHamsterCall').addEventListener('click', () => { $('hamsterParentOverlay').hidden = false; $('hamsterParentOverlay').querySelector('button').focus(); });
+    $('closeHamsterSpace').addEventListener('click', closeSpace);
+    if(!parentCall) { $('hamsterParentOverlay').hidden = false; }
     $('hamsterWater').addEventListener('click', () => {
       if(activeSeconds < waterState.nextAt || waterState.boostLeft > 0) return;
       waterState.boostLeft = 60;
@@ -72,20 +102,7 @@ const $ = id => document.getElementById(id);
     const STAGE_SECONDS = 600;
     const STAGE_METERS = Math.round(Math.PI * .2 * STAGE_SECONDS);
     const hamsterScene = document.querySelector('.my-hamster-scene');
-    const ghostLines = [
-      'Học đi mà, huhuhu...',
-      'Một thẻ thôi cũng được, tớ đợi nè.',
-      'Tớ sắp hóa ma thật rồi đó...',
-      'Cứu tớ bằng một từ mới đi!',
-      'Vòng quay vắng quá, học cùng tớ nha?',
-      'Học 5 phút rồi cho tớ uống nước nhé.',
-      'Tớ nhớ tiếng lật flashcard quá...',
-      'Ê, còn ở đó không? Tớ đang chờ.',
-      'Không học là tớ bay lơ lửng luôn đó.',
-      'Một câu đúng là tớ có sức chạy liền!',
-      'Hôm nay mình học chút xíu thôi, được không?',
-      'Huhuhu, đừng để tớ chạy một mình.'
-    ];
+    const GHOST_LINE_COUNT = 12;
     function syncStudyHamster() {
       const route = document.querySelector('.view.active')?.id;
       const away = Boolean(selectedLevel) && route !== 'home';
@@ -96,8 +113,11 @@ const $ = id => document.getElementById(id);
       hamsterScene.classList.toggle('ghost', !studying);
       hamsterScene.setAttribute('aria-label', studying ? 'Chú hamster đang chạy cùng bạn' : 'Bóng ma hamster đang chờ bạn học');
       $('hamsterCaption').textContent = studying ? 'Hamster đang chạy cùng bạn' : 'Hamster đang chờ bạn học';
-      const lineIndex = Math.floor(Date.now() / 14000) % ghostLines.length;
-      const line = studying ? 'Tớ đang chạy cùng bạn. Cứ tiếp tục nhé!' : ghostLines[lineIndex];
+      const lineIndex = Math.floor(Date.now() / 14000) % GHOST_LINE_COUNT;
+      const call = parentCall || 'Bạn';
+      const prefix = call + ' ơi';
+      const ghostLine = [prefix + ', học đi mà huhuhu... con khát quá!',prefix + ', một thẻ thôi cũng được, con đợi nè.',prefix + ', con sắp hóa ma thật rồi đó...',prefix + ', cứu con bằng một từ mới đi!',prefix + ', vòng quay vắng quá, học cùng con nha?',prefix + ', học 5 phút rồi cho con uống nước nhé.',prefix + ', con nhớ tiếng lật flashcard quá...',prefix + ', còn ở đó không? Con đang chờ.',prefix + ', không học là con bay lơ lửng luôn đó.',prefix + ', một câu đúng là con có sức chạy liền!',prefix + ', hôm nay mình học chút xíu thôi, được không?',prefix + ', huhuhu, đừng để con chạy một mình.'][lineIndex];
+      const line = studying ? (activeSeconds >= waterState.nextAt && waterState.boostLeft === 0 ? prefix + ', cho con uống nước với!' : 'Con đang chạy cùng ' + call.toLowerCase() + '. Cứ tiếp tục nhé!') : ghostLine;
       $('hamsterSpeechHome').textContent = line;
       $('hamsterSpeechMini').textContent = line;
     }
@@ -122,13 +142,15 @@ const $ = id => document.getElementById(id);
     document.addEventListener('pointerdown', () => { lastStudyAction = Date.now(); updateJourney(); }, {passive:true});
     document.addEventListener('keydown', () => { lastStudyAction = Date.now(); updateJourney(); });
     setInterval(() => {
-      if(!selectedLevel || document.hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id) || Date.now() - lastStudyAction > 90000) { updateJourney(); return; }
+      if(!selectedLevel || document.hidden || !$('hamsterParentOverlay').hidden || !$('hamsterSpace').hidden || !['vocab','practice'].includes(document.querySelector('.view.active')?.id) || Date.now() - lastStudyAction > 90000) { updateJourney(); return; }
       activeSeconds++;
       if(waterState.boostLeft > 0) { waterState.boostLeft--; waterState.bonusMeters += Math.PI * .2; }
       if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); }
       updateJourney();
+      maybeShowSpace();
     },1000);
     updateJourney();
+    maybeShowSpace();
     window.addEventListener('pagehide', () => { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); });
     function chooseLevel(level) {
       selectedLevel = level;
