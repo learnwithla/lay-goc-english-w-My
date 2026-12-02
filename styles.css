@@ -181,3 +181,17 @@ body{background:radial-gradient(circle at 95% 0%,#FFC9E2 0 16%,transparent 38%),
 .companion-copy{min-width:0;flex:1;color:#5A0016}.companion-copy strong{display:block;font-size:18px}.companion-copy span{display:block;font-size:11px;line-height:1.25}
 .companion-track{height:5px;margin-top:7px;background:#FEF1F7;border-radius:99px;overflow:hidden}.companion-track span{height:100%;background:#EA8EAB;border-radius:99px}
 @media(max-width:600px){.hamster-companion{width:206px;padding-right:8px}.companion-wheel{width:55px;height:55px}.companion-wheel .my-hamster-scene{font-size:4.2px}.companion-copy strong{font-size:15px}.companion-copy span{font-size:10px}.view.active{padding-bottom:76px}}
+
+/* From Uiverse.io by abuayaan01 - https://uiverse.io/abuayaan01/tall-mayfly-66
+MIT License, Copyright (c) abuayaan01 */
+.hamster-companion{flex-wrap:wrap;width:290px;pointer-events:auto}
+.my-water-button{background-color:#000;border:0;outline:0;color:#fff;width:200px;max-width:100%;padding:20px;border-radius:50px;position:relative;overflow:hidden;cursor:pointer;display:block;margin:2px auto 4px;min-height:70px}
+.my-water-liquid{background-color:#2893eb;width:200px;height:70px;position:absolute;bottom:0;left:0;box-shadow:inset 5px -5px 25px #104e81,inset -5px 0 25px #104e81}
+.my-water-liquid::after{content:'';width:450px;height:400px;background:#000;z-index:1;position:absolute;left:-110px;top:-380px;border-radius:45%;animation:myWaterWave 5s linear 2s infinite}
+.my-water-liquid::before{content:'';width:450px;height:400px;background-color:rgb(68,160,235);z-index:1;position:absolute;left:-110px;top:-380px;border-radius:40%;animation:myWaterWave 5s linear 1.8s infinite}
+.my-water-text{position:relative;z-index:2;font-size:15px;font-family:sans-serif;letter-spacing:.5px;font-weight:700;line-height:1.2}
+.my-water-button:disabled{cursor:not-allowed;opacity:.72}.my-water-button:focus-visible{outline:3px solid #EA8EAB;outline-offset:3px}
+.hamster-companion.boosted .companion-wheel .my-hamster-scene{--dur:.5s}
+@keyframes myWaterWave{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media(max-width:600px){.hamster-companion{width:210px}.my-water-button{width:175px;min-height:55px;padding:12px}.my-water-text{font-size:12px}.view.active{padding-bottom:152px}}
+@media(prefers-reduced-motion:reduce){.my-water-liquid::before,.my-water-liquid::after{animation:none}}
