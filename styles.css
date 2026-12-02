@@ -348,3 +348,10 @@ MIT License, Copyright (c) fanishah (fattah) */
 
 #practiceMode{display:block;min-height:50px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:10px 14px;color:var(--ink)}
 @media(max-width:650px){#practice .filters{display:grid;grid-template-columns:1fr}#practiceSet,#practiceMode{width:100%}}
+
+/* A0: compact, readable five-word reference for each beginner exercise. */
+.course-word-bank{display:grid;gap:8px;margin:16px 0 22px}
+.course-bank-item{display:grid;grid-template-columns:46px minmax(85px,1fr) minmax(110px,1.3fr);align-items:center;gap:10px;padding:7px 12px;border:1px solid #e6e1eb;border-radius:13px;background:#fffdfd;font-size:15px}
+.course-bank-item .course-listen{width:42px;min-height:42px;margin:0;padding:5px;text-align:center;background:#e9f7f8}
+.course-bank-item span{color:var(--muted)}
+@media(max-width:480px){.course-bank-item{grid-template-columns:42px minmax(70px,1fr) minmax(90px,1.2fr);gap:6px;padding:7px;font-size:14px}}
