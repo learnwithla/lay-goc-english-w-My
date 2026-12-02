@@ -345,3 +345,6 @@ MIT License, Copyright (c) fanishah (fattah) */
 }
 
 #practiceSet{display:block;width:min(100%,520px);min-height:50px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:10px 14px;color:var(--ink)}
+
+#practiceMode{display:block;min-height:50px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:10px 14px;color:var(--ink)}
+@media(max-width:650px){#practice .filters{display:grid;grid-template-columns:1fr}#practiceSet,#practiceMode{width:100%}}
