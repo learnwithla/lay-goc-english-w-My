@@ -6,7 +6,7 @@
   <title>Ôn Tập Từ Vựng Cùng My</title>
   <meta name="description" content="Ôn tập 3000 từ vựng tiếng Anh có phiên âm và 6.000 câu hỏi A/B/C cho người mất gốc." />
   <meta property="og:image" content="og-img.png" />
-  <link rel="stylesheet" href="styles.css?v=20261202-spirit1" />
+  <link rel="stylesheet" href="styles.css?v=20261202-space1" />
 </head>
 <body>
   <!-- From Uiverse.io by Dennyhml - https://uiverse.io/Dennyhml/grumpy-squid-93
@@ -50,7 +50,7 @@
                 <button class="level-card" data-level="B1"><span>B1</span><strong>Tự tin</strong><small>Kể chuyện, nêu ý kiến</small></button>
                 <button class="level-card" data-level="B1plus"><span>B1+</span><strong>Thử thách</strong><small>Giải thích và phản biện</small></button>
               </div>
-              <p class="level-note">Chọn level để vào bộ thẻ. Bạn có thể chuyển sang bài ôn bất cứ lúc nào.</p>
+              <p class="level-note">Chọn level để vào bộ thẻ. Bạn có thể chuyển sang bài ôn bất cứ lúc nào. <button type="button" id="changeHamsterCall" class="parent-change">Đổi cách hamster gọi bạn</button></p>
             </div>
             <div class="hamster-panel">
               <!-- From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/wet-mayfly-23
@@ -186,9 +186,36 @@
       <button class="my-water-button" id="hamsterWater" type="button" disabled aria-label="Cho hamster uống nước"><span class="my-water-liquid" aria-hidden="true"></span><span class="my-water-text" id="waterText">Học 5 phút để có nước</span></button>
     </aside>
   </div>
+
+  <div class="my-parent-overlay" id="hamsterParentOverlay" hidden>
+    <div class="my-parent-dialog" role="dialog" aria-modal="true" aria-labelledby="hamsterParentTitle">
+      <div class="my-parent-symbol" aria-hidden="true">♡</div>
+      <h2 id="hamsterParentTitle">Hamster gọi bạn là gì?</h2>
+      <p>Chọn cách xưng hô để bé nhắc bạn học và xin nước nhé.</p>
+      <div class="my-parent-options"><button type="button" data-parent-call="Ba">Ba</button><button type="button" data-parent-call="Mẹ">Mẹ</button></div>
+      <label for="hamsterName">Hoặc tên của bạn</label>
+      <div class="my-parent-name"><input id="hamsterName" type="text" maxlength="24" placeholder="Ví dụ: My" autocomplete="nickname"><button type="button" id="saveHamsterName">Dùng tên này</button></div>
+      <button type="button" id="skipHamsterCall" class="my-parent-skip">Để sau</button>
+    </div>
+  </div>
+  <!-- From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/new-deer-97
+  MIT License, Copyright (c) JkHuger (JkHuger) -->
+  <div class="my-space-overlay" id="hamsterSpace" hidden role="dialog" aria-modal="true" aria-labelledby="hamsterSpaceTitle">
+    <div class="my-space-field" aria-hidden="true">
+      <div class="my-space-starbox my-space-starbox-1"><div class="my-space-star my-space-star-1"></div><div class="my-space-star my-space-star-2"></div><div class="my-space-star my-space-star-3"></div><div class="my-space-star my-space-star-4"></div><div class="my-space-star my-space-star-5"></div><div class="my-space-star my-space-star-6"></div><div class="my-space-star my-space-star-7"></div></div>
+      <div class="my-space-starbox my-space-starbox-2"><div class="my-space-star my-space-star-1"></div><div class="my-space-star my-space-star-2"></div><div class="my-space-star my-space-star-3"></div><div class="my-space-star my-space-star-4"></div><div class="my-space-star my-space-star-5"></div><div class="my-space-star my-space-star-6"></div><div class="my-space-star my-space-star-7"></div></div>
+      <div class="my-space-starbox my-space-starbox-3"><div class="my-space-star my-space-star-1"></div><div class="my-space-star my-space-star-2"></div><div class="my-space-star my-space-star-3"></div><div class="my-space-star my-space-star-4"></div><div class="my-space-star my-space-star-5"></div><div class="my-space-star my-space-star-6"></div><div class="my-space-star my-space-star-7"></div></div>
+      <div class="my-space-starbox my-space-starbox-4"><div class="my-space-star my-space-star-1"></div><div class="my-space-star my-space-star-2"></div><div class="my-space-star my-space-star-3"></div><div class="my-space-star my-space-star-4"></div><div class="my-space-star my-space-star-5"></div><div class="my-space-star my-space-star-6"></div><div class="my-space-star my-space-star-7"></div></div>
+      <div class="my-space-astro-wrap"><div class="my-space-astronaut">
+        <div class="my-space-head"><div class="my-space-visor-face"><i></i><i></i></div></div><div class="my-space-arm my-space-arm-left"></div><div class="my-space-arm my-space-arm-right"></div>
+        <div class="my-space-body"><div class="my-space-panel"></div></div><div class="my-space-leg my-space-leg-left"></div><div class="my-space-leg my-space-leg-right"></div><div class="my-space-schoolbag"></div>
+      </div></div>
+    </div>
+    <div class="my-space-copy"><h2 id="hamsterSpaceTitle">Hamster đã bay lên vũ trụ!</h2><p>Tròn 60 phút học tập trung. Cả hai giỏi quá!</p><button type="button" id="closeHamsterSpace">Tiếp tục học</button></div>
+  </div>
   <script src="vocab-data.js?v=20261202-levels1"></script>
   <script src="practice-data.js?v=20261202-levels1"></script>
   <script src="oxford-meta.js?v=20261202-oxford1"></script>
-  <script src="app.js?v=20261202-speech1"></script>
+  <script src="app.js?v=20261202-space1"></script>
 </body>
 </html>
