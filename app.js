@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === route));
       document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('active', b.dataset.route === route));
       location.hash = route;
-      if(window.syncStudyHamster) window.syncStudyHamster();
+      queueMicrotask(() => { if(window.syncStudyHamster) window.syncStudyHamster(); });
       window.scrollTo({top:0, behavior:'smooth'});
     }
     document.querySelectorAll('[data-route]').forEach(el => el.addEventListener('click', () => setRoute(el.dataset.route)));
@@ -72,6 +72,20 @@ const $ = id => document.getElementById(id);
     const STAGE_SECONDS = 600;
     const STAGE_METERS = Math.round(Math.PI * .2 * STAGE_SECONDS);
     const hamsterScene = document.querySelector('.my-hamster-scene');
+    const ghostLines = [
+      'Học đi mà, huhuhu...',
+      'Một thẻ thôi cũng được, tớ đợi nè.',
+      'Tớ sắp hóa ma thật rồi đó...',
+      'Cứu tớ bằng một từ mới đi!',
+      'Vòng quay vắng quá, học cùng tớ nha?',
+      'Học 5 phút rồi cho tớ uống nước nhé.',
+      'Tớ nhớ tiếng lật flashcard quá...',
+      'Ê, còn ở đó không? Tớ đang chờ.',
+      'Không học là tớ bay lơ lửng luôn đó.',
+      'Một câu đúng là tớ có sức chạy liền!',
+      'Hôm nay mình học chút xíu thôi, được không?',
+      'Huhuhu, đừng để tớ chạy một mình.'
+    ];
     function syncStudyHamster() {
       const route = document.querySelector('.view.active')?.id;
       const away = Boolean(selectedLevel) && route !== 'home';
@@ -82,6 +96,10 @@ const $ = id => document.getElementById(id);
       hamsterScene.classList.toggle('ghost', !studying);
       hamsterScene.setAttribute('aria-label', studying ? 'Chú hamster đang chạy cùng bạn' : 'Bóng ma hamster đang chờ bạn học');
       $('hamsterCaption').textContent = studying ? 'Hamster đang chạy cùng bạn' : 'Hamster đang chờ bạn học';
+      const lineIndex = Math.floor(Date.now() / 14000) % ghostLines.length;
+      const line = studying ? 'Tớ đang chạy cùng bạn. Cứ tiếp tục nhé!' : ghostLines[lineIndex];
+      $('hamsterSpeechHome').textContent = line;
+      $('hamsterSpeechMini').textContent = line;
     }
     window.syncStudyHamster = syncStudyHamster;
     function updateJourney() {
