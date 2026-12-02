@@ -1,7 +1,7 @@
 /* Topic exercise player for the 5,000-word course. */
 function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   const state = { topic:null, items:[], index:0, answers:{}, submitted:false, review:false, selectedWord:null, mode:'quick' };
-  const key = section => 'cungmy_course_answers_v2_' + state.mode + '_' + section;
+  const key = section => 'cungmy_course_answers_' + (state.topic?.level === 'A0' ? 'v3_' : 'v2_') + state.mode + '_' + section;
   const norm = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');
   const current = () => state.items[state.index];
   const saved = () => state.answers[current()?.id] ?? {};
@@ -13,7 +13,8 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     localStorage.setItem(key(state.topic.section),JSON.stringify({answers:state.answers,submitted:state.submitted,index:state.index}));
   };
   function topicItems(topic) {
-    const questions=state.mode==='quick' ? [1,2,5,6,7,4].map(n=>topic.questions.find(q=>q.n===n)).filter(Boolean) : topic.questions;
+    const quickNumbers = topic.level === 'A0' ? [1,7,13,19,25,24] : [1,2,5,6,7,4];
+    const questions=state.mode==='quick' ? quickNumbers.map(n=>topic.questions.find(q=>q.n===n)).filter(Boolean) : topic.questions;
     return questions.flatMap(q => q.kind === 'coverage'
       ? q.items.map((item,i) => ({...q,id:topic.section+'-'+q.n+'-'+i,kind:'coverage',prompt:item,correct:q.correct[i]}))
       : [{...q,id:topic.section+'-'+q.n}]);
@@ -38,7 +39,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   }
   function populatePracticeSets(level,preferred) {
     const topics=COURSE_EXERCISES.filter(x=>x.level===level);
-    $('practiceSet').innerHTML=topics.map(t=>`<option value="${t.section}">${esc(t.topic)} · ${t.questions.length} dạng</option>`).join('');
+    $('practiceSet').innerHTML=topics.map(t=>`<option value="${t.section}">${esc(t.topic)} · ${t.questions.length} câu</option>`).join('');
     $('practiceSet').value=String(topics.some(x=>String(x.section)===String(preferred))?preferred:topics[0]?.section||'');
   }
   function filterPractice(level,preferred) {
