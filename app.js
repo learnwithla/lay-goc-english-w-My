@@ -36,8 +36,19 @@ const $ = id => document.getElementById(id);
     let activeSeconds = Number(localStorage.getItem(JOURNEY_KEY)) || 0;
     let lastStudyAction = 0;
     const normalizeTerm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g,' ');
+    function courseLevel(item) {
+      const oxford = OXFORD_LEVEL_BY_ID[item.id];
+      if (oxford === 'A1') return LEVEL_SECTIONS.A0.includes(Number(item.section)) ? 'A0' : 'A1';
+      if (oxford === 'A2' || oxford === 'B1') return oxford;
+      if (oxford === 'B2' || oxford === 'C1') return 'advanced';
+      return Object.keys(LEVEL_SECTIONS).find(level => LEVEL_SECTIONS[level].includes(Number(item.section))) || 'advanced';
+    }
+    function matchesLevel(item) {
+      const target = selectedLevel || 'A0';
+      return courseLevel(item) === (target === 'B1plus' ? 'B1' : target);
+    }
     function levelVocabItems() {
-      return VOCAB_DATA.filter(item => LEVEL_SECTIONS[selectedLevel || 'A0'].includes(Number(item.section)));
+      return VOCAB_DATA.filter(matchesLevel);
     }
     function levelPracticeItems() {
       const terms = new Set(levelVocabItems().map(item => normalizeTerm(item.term)));
@@ -94,13 +105,13 @@ const $ = id => document.getElementById(id);
     const topics = [...new Map(VOCAB_DATA.map(x => [x.section, x.topic])).entries()].sort((a,b)=>a[0]-b[0]);
     const vocabState = { index:0, revealed:false, items:[] };
     function populateVocabSections() {
-      $('vocabSection').innerHTML = '<option value="all">Tất cả chủ đề trong level</option>' + topics.filter(([num]) => LEVEL_SECTIONS[selectedLevel || 'A0'].includes(num)).map(([num, topic]) => `<option value="${num}">${num}. ${escapeHTML(topic)}</option>`).join('');
+      $('vocabSection').innerHTML = '<option value="all">Tất cả chủ đề trong level</option>' + topics.filter(([num]) => levelVocabItems().some(item => Number(item.section) === num)).map(([num, topic]) => `<option value="${num}">${num}. ${escapeHTML(topic)}</option>`).join('');
     }
     function currentVocabList() {
       const section = $('vocabSection').value;
       const q = $('vocabSearch').value.trim().toLowerCase();
       return VOCAB_DATA.filter(item => {
-        const sectionOK = LEVEL_SECTIONS[selectedLevel || 'A0'].includes(Number(item.section)) && (section === 'all' || item.section === Number(section));
+        const sectionOK = matchesLevel(item) && (section === 'all' || item.section === Number(section));
         const text = `${item.term} ${item.vi} ${item.phonetic} ${item.topic} ${item.pos}`.toLowerCase();
         return sectionOK && (!q || text.includes(q));
       });
@@ -116,7 +127,7 @@ const $ = id => document.getElementById(id);
       const example = getVocabExample(item);
       const exampleBlock = example ? `<div class="flash-example"><span class="flash-example-label">Ví dụ dễ áp dụng</span><p class="flash-example-sentence">${escapeHTML(example)}</p><div class="flash-example-vn">Đọc câu này thành tiếng để luyện phản xạ.</div></div>` : '';
       if (!vocabState.revealed) {
-        $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)} • ${escapeHTML(item.pos)}</div><p class="term term-line"><span>${escapeHTML(item.term)}</span><span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span></p><p class="card-phonetic">${escapeHTML(item.phonetic)}</p><p class="speaker-note"><span class="dot"></span>Bấm loa để nghe phát âm tiếng Anh bằng giọng nữ nếu trình duyệt hỗ trợ</p><p class="hint">Bấm vào thẻ hoặc nhấn phím Space để xem nghĩa tiếng Việt.</p></div>`;
+        $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)} • ${escapeHTML(item.pos)} • ${OXFORD_LEVEL_BY_ID[item.id] ? 'Oxford ' + OXFORD_LEVEL_BY_ID[item.id] : 'Chưa đối chiếu Oxford'}</div><p class="term term-line"><span>${escapeHTML(item.term)}</span><span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span></p><p class="card-phonetic">${escapeHTML(item.phonetic)}</p><p class="speaker-note"><span class="dot"></span>Bấm loa để nghe phát âm tiếng Anh bằng giọng nữ nếu trình duyệt hỗ trợ</p><p class="hint">Bấm vào thẻ hoặc nhấn phím Space để xem nghĩa tiếng Việt.</p></div>`;
         $('vocabFlip').textContent = 'Xem nghĩa tiếng Việt';
       } else {
         $('flashCard').innerHTML = `<div><div class="week-tag">#${item.id} • ${item.section}. ${escapeHTML(item.topic)}</div><p class="vi">${escapeHTML(item.vi)}</p><p class="small-info"><strong>${escapeHTML(item.term)}</strong> <span class="speaker-btn" role="button" tabindex="0" aria-label="Nghe phát âm: ${escapeHTML(item.term)}" title="Nghe phát âm">🔊</span><br>${escapeHTML(item.phonetic)} • ${escapeHTML(item.pos)}</p>${exampleBlock}<p class="hint">Bấm lại để ẩn nghĩa tiếng Việt.</p></div>`;
