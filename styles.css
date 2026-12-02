@@ -172,3 +172,12 @@ body{background:radial-gradient(circle at 95% 0%,#FFC9E2 0 16%,transparent 38%),
 @media(prefers-reduced-motion:reduce){.my-hamster-scene *{animation:none!important}.level-card{transition:none}}
 
 #practiceSet{display:none}
+
+/* A small copy of the credited hamster follows the learner on every study view. */
+.hamster-companion{position:fixed;right:clamp(10px,2vw,28px);bottom:clamp(10px,2vw,28px);z-index:50;display:none;align-items:center;gap:9px;width:min(290px,calc(100vw - 20px));padding:8px 12px 8px 5px;border:1px solid #e8a8c2;border-radius:22px;background:#fffefeee;box-shadow:0 12px 35px #5a00162a;backdrop-filter:blur(10px);pointer-events:none}
+.hamster-companion.visible{display:flex}
+.companion-wheel{width:72px;height:72px;flex:none;display:grid;place-items:center;overflow:hidden}
+.companion-wheel .my-hamster-scene{font-size:5.5px}
+.companion-copy{min-width:0;flex:1;color:#5A0016}.companion-copy strong{display:block;font-size:18px}.companion-copy span{display:block;font-size:11px;line-height:1.25}
+.companion-track{height:5px;margin-top:7px;background:#FEF1F7;border-radius:99px;overflow:hidden}.companion-track span{height:100%;background:#EA8EAB;border-radius:99px}
+@media(max-width:600px){.hamster-companion{width:206px;padding-right:8px}.companion-wheel{width:55px;height:55px}.companion-wheel .my-hamster-scene{font-size:4.2px}.companion-copy strong{font-size:15px}.companion-copy span{font-size:10px}.view.active{padding-bottom:76px}}
