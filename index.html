@@ -6,7 +6,7 @@
   <title>Ôn Tập Từ Vựng Cùng My</title>
   <meta name="description" content="Ôn tập 3000 từ vựng tiếng Anh có phiên âm và 6.000 câu hỏi A/B/C cho người mất gốc." />
   <meta property="og:image" content="og-img.png" />
-  <link rel="stylesheet" href="styles.css?v=20260708-redo3" />
+  <link rel="stylesheet" href="styles.css?v=20261202-levels1" />
 </head>
 <body>
   <div class="app">
@@ -26,34 +26,46 @@
 
     <main>
       <section id="home" class="view active">
-        <div class="hero">
-          <div class="hero-card">
-            <div class="eyebrow">LẤY GỐC TIẾNG ANH CÙNG MY</div>
-            <h2 class="hero-title">Ôn Tập <span class="highlight">Từ Vựng</span></h2>
-            <p class="subtitle">Đây là nơi ôn tập dành cho những ai đã học tiếng Anh bao nhiêu năm mà vẫn cảm thấy lo lắng khi giao tiếp. Tất cả vấn đề đều xuất phát từ phản xạ! Vì vậy, bạn chỉ việc ôn luyện tại nhà bằng cách nhìn từ vựng, đọc theo phiên âm bên dưới, đoán nghĩa và lật thẻ để xem nghĩa tiếng Việt, rồi tự kiểm tra lại bằng vài câu hỏi trắc nghiệm A/B/C đơn giản. 3000 từ vựng rồi sẽ nằm gọn trong tay bạn thôi!</p>
-            <div class="chips">
-              <span class="chip">3000 từ vựng</span>
-              <span class="chip green">60 chủ đề</span>
-              <span class="chip yellow">Có phiên âm</span>
-              <span class="chip orange">6.000 câu hỏi</span>
+        <div class="hero learning-hero">
+          <div class="hero-card learning-hero-card">
+            <div class="hero-copy">
+              <div class="eyebrow">GÓC TỰ HỌC CÙNG MY</div>
+              <h2 class="hero-title">Học một chút.<br><span class="highlight">Đi xa một chút.</span></h2>
+              <p class="subtitle">Chọn trình độ của bạn, học từ vựng bằng flashcard rồi luyện tập ngay. Mỗi phút học chủ động giúp chú hamster đi xa hơn.</p>
+              <div class="journey-counter" aria-live="polite"><strong id="journeyDistance">0 m</strong><span>hamster đã chạy cùng bạn</span><small id="journeyTime">0 phút học tập trung</small></div>
+              <h3 class="level-heading">Bạn đang học trình độ nào?</h3>
+              <div class="level-grid" id="levelGrid" aria-label="Chọn trình độ học">
+                <button class="level-card" data-level="A0"><span>A0</span><strong>Bắt đầu</strong><small>Từ và câu cơ bản</small></button>
+                <button class="level-card" data-level="A1"><span>A1</span><strong>Quen dần</strong><small>Tình huống hằng ngày</small></button>
+                <button class="level-card" data-level="A2"><span>A2</span><strong>Mở rộng</strong><small>Diễn đạt rõ hơn</small></button>
+                <button class="level-card" data-level="B1"><span>B1</span><strong>Tự tin</strong><small>Kể chuyện, nêu ý kiến</small></button>
+                <button class="level-card" data-level="B1plus"><span>B1+</span><strong>Thử thách</strong><small>Giải thích và phản biện</small></button>
+              </div>
+              <p class="level-note">Chọn level để vào bộ thẻ. Bạn có thể chuyển sang bài ôn bất cứ lúc nào.</p>
             </div>
-            <div class="option-grid expanded">
-              <button class="option" data-route="vocab"><div class="num">1</div><h3>Thẻ Học Từ Vựng</h3><p>Học theo từng chủ đề. Mỗi từ tiếng Anh đều có phiên âm ngay bên dưới, nên bạn không phải đoán cách đọc.</p></button>
-              <button class="option compact" data-route="practice"><div class="num">2</div><h3>Tự Kiểm Tra, Không Lo Sai</h3><p>Thử trả lời các câu hỏi A/B/C và xem đáp án ngay bên dưới!</p></button>
-              <button class="option compact" data-route="glossary"><div class="num alt">3</div><h3>Bảng Từ Vựng Theo Chủ Đề</h3><p>Chọn từng chủ đề trong Flip Cards để mở bảng từ vựng: từ tiếng Anh, IPA, loa phát âm, nghĩa tiếng Việt và ví dụ đơn giản.</p></button>
-              <button class="option compact" data-route="resources"><div class="num alt">4</div><h3>Kho Tàng Học</h3><p>Lưu link tài liệu, video, bài đọc và nguồn học hay để ôn tập lại nhanh hơn.</p></button>
-            </div>
-            <div class="home-actions">
-              <button class="btn" data-route="vocab">Bắt đầu học thẻ</button>
-              <button class="btn secondary" data-route="practice">Làm bài tự kiểm tra</button>
-              <button class="btn secondary" data-route="glossary">Mở bảng chủ đề</button>
-              <button class="btn secondary" data-route="resources">Mở kho tàng học</button>
+            <div class="hamster-panel">
+              <!-- From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/wet-mayfly-23
+              MIT License, Copyright (c) Nawsome -->
+              <div class="my-hamster-scene" aria-label="Chú hamster màu cam chạy trong vòng quay" role="img">
+                <div class="my-hamster-wheel"></div>
+                <div class="my-hamster">
+                  <div class="my-hamster-body">
+                    <div class="my-hamster-head"><div class="my-hamster-ear"></div><div class="my-hamster-eye"></div><div class="my-hamster-nose"></div></div>
+                    <div class="my-hamster-limb my-hamster-limb-fr"></div><div class="my-hamster-limb my-hamster-limb-fl"></div>
+                    <div class="my-hamster-limb my-hamster-limb-br"></div><div class="my-hamster-limb my-hamster-limb-bl"></div>
+                    <div class="my-hamster-tail"></div>
+                  </div>
+                </div>
+                <div class="my-hamster-spoke"></div>
+              </div>
+              <div class="hamster-caption">Cùng My đi từng bước nhỏ</div>
+              <p>Chọn một trình độ để bắt đầu hành trình hôm nay.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="vocab" class="view">
+      <section id="vocab" class="view"><div class="level-strip"><span id="vocabLevelLabel">Trình độ A0</span><button data-route="home" class="text-link">Đổi trình độ</button><button data-route="practice" class="text-link">Luyện tập →</button></div>
         <h2 class="page-title">Thẻ Học Từ Vựng</h2>
         <p class="page-subtitle">Chọn một chủ đề, tìm từ cần học, rồi bấm vào thẻ hoặc nhấn phím Space để lật thẻ. Mặt trước hiển thị từ tiếng Anh và phiên âm; mặt sau hiển thị nghĩa tiếng Việt.</p>
         <div class="toolbar">
@@ -75,7 +87,7 @@
         </div>
       </section>
 
-      <section id="practice" class="view">
+      <section id="practice" class="view"><div class="level-strip"><span id="practiceLevelLabel">Trình độ A0</span><button data-route="home" class="text-link">Đổi trình độ</button><button data-route="vocab" class="text-link">← Học thẻ</button></div>
         <h2 class="page-title">6.000 Câu Tự Kiểm Tra</h2>
         <p class="page-subtitle">Chọn bộ câu hỏi hoặc trộn ngẫu nhiên. Bấm A/B/C để tự kiểm tra, hoặc bấm xem đáp án sau khi đã suy nghĩ.</p>
         <div class="toolbar">
@@ -155,8 +167,8 @@
 
     </main>
   </div>
-  <script src="vocab-data.js?v=20260708-redo3"></script>
-  <script src="practice-data.js?v=20260708-redo3"></script>
-  <script src="app.js?v=20260708-redo3"></script>
+  <script src="vocab-data.js?v=20261202-levels1"></script>
+  <script src="practice-data.js?v=20261202-levels1"></script>
+  <script src="app.js?v=20261202-levels1"></script>
 </body>
 </html>
