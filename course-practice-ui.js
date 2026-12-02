@@ -1,7 +1,7 @@
 /* Topic exercise player for the 5,000-word course. */
 function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
-  const state = { topic:null, items:[], index:0, answers:{}, submitted:false, review:false, selectedWord:null, mode:'quick' };
-  const key = section => 'cungmy_course_answers_' + (state.topic?.level === 'A0' ? 'v3_' : 'v2_') + state.mode + '_' + section;
+  const state = { topic:null, items:[], index:0, answers:{}, submitted:false, review:false, selectedWord:null, mode:'quick', round:1 };
+  const key = section => 'cungmy_course_answers_' + (state.topic?.level === 'A0' ? 'v4_' : 'v2_') + state.mode + '_' + section + (state.topic?.level === 'A0' && state.mode === 'quick' ? '_round' + state.round : '');
   const norm = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');
   const current = () => state.items[state.index];
   const saved = () => state.answers[current()?.id] ?? {};
@@ -13,8 +13,8 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     localStorage.setItem(key(state.topic.section),JSON.stringify({answers:state.answers,submitted:state.submitted,index:state.index}));
   };
   function topicItems(topic) {
-    const quickNumbers = topic.level === 'A0' ? [1,7,13,19,25,24] : [1,2,5,6,7,4];
-    const questions=state.mode==='quick' ? quickNumbers.map(n=>topic.questions.find(q=>q.n===n)).filter(Boolean) : topic.questions;
+    const quickNumbers = [1,2,5,6,7,4];
+    const questions=state.mode==='quick' ? (topic.level === 'A0' ? topic.questions.filter(q=>q.round===state.round) : quickNumbers.map(n=>topic.questions.find(q=>q.n===n)).filter(Boolean)) : topic.questions;
     return questions.flatMap(q => q.kind === 'coverage'
       ? q.items.map((item,i) => ({...q,id:topic.section+'-'+q.n+'-'+i,kind:'coverage',prompt:item,correct:q.correct[i]}))
       : [{...q,id:topic.section+'-'+q.n}]);
@@ -47,8 +47,16 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     populatePracticeSets(level,preferred||$('practiceSet').value);
     const topic=COURSE_EXERCISES.find(x=>String(x.section)===$('practiceSet').value);
     if(!topic) return;
+    const changedTopic = state.topic?.section !== topic.section;
+    if(changedTopic) state.round = 1;
     state.mode=$('practiceMode').value;
-    state.topic=topic; state.items=topicItems(topic); state.selectedWord=null;
+    state.topic=topic;
+    $('practiceIntro').textContent=topic.level==='A0'?'Mỗi vòng chỉ có 5 từ. Nhìn bảng từ và nghĩa, bấm loa nghe rồi chép từ vào ô. Có thể xem bảng trong lúc làm; chưa cần viết câu hay đọc IPA.':'Chọn chủ đề để làm từng câu một. Ghép cặp, điền từ, nghe IPA, chọn loại từ và viết/nói theo tình huống. Bài tự chấm chỉ hiện đáp án sau khi nộp; bài mở cần giáo viên nhận xét.';
+    $('practiceRound').hidden=topic.level!=='A0' || state.mode!=='quick';
+    $('practiceRound').value=String(state.round);
+    $('practiceMode').options[0].textContent=topic.level==='A0'?'Một vòng · 5 từ':'Bài nhanh · 6 câu';
+    $('practiceMode').options[1].textContent=topic.level==='A0'?'Toàn bộ · 25 từ':'Bài đầy đủ · mọi dạng';
+    state.items=topicItems(topic); state.selectedWord=null;
     try { const data=JSON.parse(localStorage.getItem(key(topic.section)))||{}; state.answers=data.answers||{};state.submitted=Boolean(data.submitted);state.index=Math.max(0,Math.min(state.items.length-1,Number(data.index)||0)); }
     catch { state.answers={};state.submitted=false;state.index=0; }
     state.review=false; renderPractice();
@@ -75,7 +83,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     } else if(q.kind==='pos') {
       input=`<label class="course-label">Chọn loại từ<select data-field="choice"><option value="">Chọn một loại từ</option>${['n.','v.','adj.','adv.','pron.','prep.','conj.','intj.','int.','det.','num.','phr.','phrase'].map(x=>`<option value="${x}" ${a.choice===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="course-label">Đặt một câu dùng từ này (giáo viên duyệt)<textarea data-field="sentence" rows="4" placeholder="Viết câu của bạn...">${esc(a.sentence||'')}</textarea></label>`;
     } else if(q.kind==='recall'||q.kind==='ipa'||q.kind==='coverage') {
-      input=`${q.kind==='ipa'?`<button type="button" class="course-listen" data-speak="${esc(q.correct)}">🔊 Nghe phát âm Anh–Mỹ</button>`:''}<label class="course-label">Từ tiếng Anh<input data-field="value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a.value||'')}" placeholder="Nhập từ hoặc cụm từ"></label>${q.kind==='recall'?`<label class="course-label">Đặt câu với từ này (giáo viên nhận xét)<textarea data-field="sentence" rows="3" placeholder="Câu của bạn...">${esc(a.sentence||'')}</textarea></label><p class="course-hint">Chữ hoa và chữ thường đều được chấp nhận.</p>`:''}`;
+      input=`${q.bank?`<p class="course-hint">Vòng ${q.round}/5 · Có thể nhìn bảng khi làm. Bấm loa để nghe và đọc theo.</p><div class="course-word-bank">${q.bank.map(w=>`<div class="course-bank-item"><button type="button" class="course-listen" data-speak="${esc(w.term)}" aria-label="Nghe ${esc(w.term)}">🔊</button><strong>${esc(w.term)}</strong><span>${esc(w.vi)}</span></div>`).join('')}</div>`:''}${q.kind==='ipa'?`<button type="button" class="course-listen" data-speak="${esc(q.correct)}">🔊 Nghe phát âm Anh–Mỹ</button>`:''}<label class="course-label">Từ tiếng Anh<input data-field="value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a.value||'')}" placeholder="${q.bank?'Nhìn bảng rồi chép từ':'Nhập từ hoặc cụm từ'}"></label>${q.kind==='recall'?q.bank?'<p class="course-hint">Chữ hoa và chữ thường đều được chấp nhận. Chưa cần tự viết câu.</p>':`<label class="course-label">Đặt câu với từ này (giáo viên nhận xét)<textarea data-field="sentence" rows="3" placeholder="Câu của bạn...">${esc(a.sentence||'')}</textarea></label><p class="course-hint">Chữ hoa và chữ thường đều được chấp nhận.</p>`:''}`;
     } else {
       input=`<label class="course-label">${q.kind==='dialogue'?'Nhập hội thoại hoặc nội dung bạn sẽ nói':'Viết câu trả lời'}<textarea data-field="value" rows="7" placeholder="Viết câu trả lời của bạn; bài nói và viết cần giáo viên nhận xét.">${esc(a.value||'')}</textarea></label><p class="course-hint">Bài này lưu trên thiết bị của bạn. Giáo viên chấm theo: đúng nghĩa, đúng loại từ, đúng ngữ cảnh và yêu cầu lập luận của level.</p>`;
     }
@@ -117,7 +125,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
     const autoItems=state.items.filter(auto),correct=autoItems.filter(q=>isCorrect(q,state.answers[q.id]||{}));
     const open=state.items.filter(q=>!auto(q));
     const wrong=autoItems.filter(q=>!isCorrect(q,state.answers[q.id]||{}));
-    $('practiceCard').innerHTML=`<section class="course-summary"><h3>Đã nộp bài · ${esc(state.topic.topic)}</h3><p><strong>${correct.length}/${autoItems.length}</strong> câu tự chấm đúng · ${open.length} câu nói/viết chờ giáo viên nhận xét.</p><p>Tiêu chí bài mở: dùng từ đúng nghĩa, đúng loại từ, đúng ngữ cảnh và trả lời đủ yêu cầu của cấp độ.</p><div class="course-review-list">${state.items.map((q,i)=>`<button type="button" data-review="${i}" class="course-choice">${i+1}. ${esc(q.title)} · ${auto(q)?(isCorrect(q,state.answers[q.id]||{})?'Đúng':'Cần ôn'):'Giáo viên duyệt'}</button>`).join('')}</div><button type="button" class="course-listen" data-copy-open>Sao chép bài viết để gửi giáo viên</button><p>${wrong.length?'Chọn “Làm lại câu sai” để thử lại những câu tự chấm chưa đúng.':'Rất tốt! Có thể xem lại từng câu hoặc chuyển chủ đề.'}</p></section>`;
+    $('practiceCard').innerHTML=`<section class="course-summary"><h3>Đã nộp bài · ${esc(state.topic.topic)}</h3><p><strong>${correct.length}/${autoItems.length}</strong> câu tự chấm đúng · ${open.length} câu nói/viết chờ giáo viên nhận xét.</p>${state.topic.level==='A0'?'<p>Có thể nhìn bảng từ khi làm. Chọn vòng tiếp theo để học thêm 5 từ.</p>':'<p>Tiêu chí bài mở: dùng từ đúng nghĩa, đúng loại từ, đúng ngữ cảnh và trả lời đủ yêu cầu của cấp độ.</p>'}<div class="course-review-list">${state.items.map((q,i)=>`<button type="button" data-review="${i}" class="course-choice">${i+1}. ${esc(q.title)} · ${auto(q)?(isCorrect(q,state.answers[q.id]||{})?'Đúng':'Cần ôn'):'Giáo viên duyệt'}</button>`).join('')}</div><button type="button" class="course-listen" data-copy-open>Sao chép bài viết để gửi giáo viên</button><p>${wrong.length?'Chọn “Làm lại câu sai” để thử lại những câu tự chấm chưa đúng.':'Rất tốt! Có thể xem lại từng câu hoặc chuyển chủ đề.'}</p></section>`;
     $('practiceReveal').textContent='Xem kết quả'; $('practiceShuffle').hidden=!wrong.length;$('practiceReset').hidden=false;
     $('practiceCard').querySelectorAll('[data-review]').forEach(b=>b.addEventListener('click',()=>{state.index=Number(b.dataset.review);persist();renderPractice();}));
     $('practiceCard').querySelector('[data-copy-open]')?.addEventListener('click',async e=>{
@@ -136,6 +144,7 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   }
   $('practiceSet').addEventListener('change',()=>filterPractice(state.topic?.level,$('practiceSet').value));
   $('practiceMode').addEventListener('change',()=>filterPractice(state.topic?.level,$('practiceSet').value));
+  $('practiceRound').addEventListener('change',()=>{state.round=Number($('practiceRound').value)||1;filterPractice(state.topic?.level,$('practiceSet').value);});
   $('practicePrev').addEventListener('click',practicePrev);
   $('practiceNext').addEventListener('click',practiceNext);
   $('practiceReveal').addEventListener('click',practiceToggle);
