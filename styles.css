@@ -219,3 +219,11 @@ body{isolation:isolate}
 .my-ambient-bubble span:nth-child(5){inset:10px;border-bottom:10px solid #fff;filter:blur(8px);transform:rotate(330deg)}
 @media(max-width:600px){.my-ambient-bubbles{opacity:.23}.my-ambient-bubble:nth-child(1){left:-25%;top:7%;scale:.6}.my-ambient-bubble:nth-child(2){left:73%;top:22%}.my-ambient-bubble:nth-child(3){left:73%;top:68%}.my-ambient-bubble:nth-child(4),.my-ambient-bubble:nth-child(5){display:none}}
 @media(prefers-reduced-motion:reduce){.my-ambient-bubble{animation:none}}
+
+/* The same hamster moves between the home panel and the study companion. */
+.hamster-home-slot{width:216px;height:216px;display:grid;place-items:center}
+.my-hamster-scene.ghost{opacity:.37;filter:grayscale(1) brightness(1.2) drop-shadow(0 0 12px #a9a6d1);animation:myHamsterGhost 3s ease-in-out infinite}
+.my-hamster-scene.ghost .my-hamster-wheel,.my-hamster-scene.ghost .my-hamster-spoke{opacity:.38}
+@keyframes myHamsterGhost{0%,100%{translate:0 -5px}50%{translate:0 7px}}
+@media(max-width:600px){.hamster-home-slot{width:144px;height:144px}}
+@media(prefers-reduced-motion:reduce){.my-hamster-scene.ghost{animation:none}}
