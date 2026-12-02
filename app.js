@@ -40,7 +40,7 @@ const $ = id => document.getElementById(id);
     let lastStudyAction = 0;
     let parentCall = localStorage.getItem(PARENT_KEY) || '';
     let spaceSeen = localStorage.getItem(SPACE_KEY) === 'done';
-    const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v3';
+    const SPACE_TEST_START_KEY = 'cungmy_space_test_start_v4';
     let spaceTestStart = Number(localStorage.getItem(SPACE_TEST_START_KEY) ?? activeSeconds);
     if(localStorage.getItem(SPACE_TEST_START_KEY) === null) localStorage.setItem(SPACE_TEST_START_KEY,String(activeSeconds));
     let spaceTimer;
@@ -83,7 +83,7 @@ const $ = id => document.getElementById(id);
       spaceTimer = setTimeout(() => { if(!$('hamsterSpace').hidden) closeSpace(); },30000);
     }
     function maybeShowSpace() {
-      if(activeSeconds - spaceTestStart < 30 || !$('hamsterParentOverlay').hidden || !$('hamsterSpace').hidden) return;
+      if(activeSeconds - spaceTestStart < 120 || !$('hamsterParentOverlay').hidden || !$('hamsterSpace').hidden) return;
       spaceTestStart = activeSeconds;
       localStorage.setItem(SPACE_TEST_START_KEY,String(spaceTestStart));
       spaceSeen = true;
@@ -185,6 +185,7 @@ const $ = id => document.getElementById(id);
       if(waterState.boostLeft > 0) { waterState.boostLeft--; waterState.bonusMeters += Math.PI * .2; }
       if(activeSeconds % 5 === 0 || activeSeconds % STAGE_SECONDS === 0) { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); }
       updateJourney();
+      maybeShowSpace();
     },1000);
     updateJourney();
     window.addEventListener('pagehide', () => { localStorage.setItem(JOURNEY_KEY,String(activeSeconds)); saveWater(); });
@@ -297,7 +298,7 @@ const $ = id => document.getElementById(id);
         speakCurrentVocab(event);
       }
     }
-    function vocabNext() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.index=(vocabState.index+1)%vocabState.items.length; vocabState.revealed=false; renderVocab(); maybeShowSpace(); }
+    function vocabNext() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.index=(vocabState.index+1)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
     function vocabPrev() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.index=(vocabState.index-1+vocabState.items.length)%vocabState.items.length; vocabState.revealed=false; renderVocab(); }
     function vocabToggle() { if(!vocabState.items.length) return; playSelectionSound(); vocabState.revealed=!vocabState.revealed; renderVocab(); }
     function vocabShuffle() { if(vocabState.items.length<2) return; playSelectionSound(); let idx=Math.floor(Math.random()*vocabState.items.length); if(idx===vocabState.index) idx=(idx+1)%vocabState.items.length; vocabState.index=idx; vocabState.revealed=false; renderVocab(); }
