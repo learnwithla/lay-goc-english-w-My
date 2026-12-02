@@ -37,11 +37,11 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   }
   function populatePracticeSets(level,preferred) {
     const topics=COURSE_EXERCISES.filter(x=>x.level===level);
-    $('practiceSet').innerHTML=topics.map(t=>`<option value="${t.section}">${esc(t.topic)} � ${t.questions.length} d?ng</option>`).join('');
+    $('practiceSet').innerHTML=topics.map(t=>`<option value="${t.section}">${esc(t.topic)} · ${t.questions.length} dạng</option>`).join('');
     $('practiceSet').value=String(topics.some(x=>String(x.section)===String(preferred))?preferred:topics[0]?.section||'');
   }
   function filterPractice(level,preferred) {
-    if(!level) { $('practiceCard').innerHTML='<div class="empty">Ch?n tr�nh d? d? b?t d?u.</div>'; return; }
+    if(!level) { $('practiceCard').innerHTML='<div class="empty">Chọn trình độ để bắt đầu.</div>'; return; }
     populatePracticeSets(level,preferred||$('practiceSet').value);
     const topic=COURSE_EXERCISES.find(x=>String(x.section)===$('practiceSet').value);
     if(!topic) return;
@@ -53,37 +53,37 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   function resultLine(q,a) {
     if(!state.submitted || !auto(q)) return '';
     const right=isCorrect(q,a);
-    const answer=q.kind==='match' ? q.words.map((w,i)=>w+'  '+q.meanings[q.correct[i]]).join('; ') : q.kind==='trap' ? q.correct+' � '+(q.explain||'Ki?m tra l?i nghia trong b? t?.') : q.correct;
-    return `<div class="course-feedback ${right?'course-good':'course-bad'}" role="status"><strong>${right?'D�ng r?i':'C?n �n l?i'}</strong><p>D�p �n: ${esc(answer)}</p></div>`;
+    const answer=q.kind==='match' ? q.words.map((w,i)=>w+' → '+q.meanings[q.correct[i]]).join('; ') : q.kind==='trap' ? q.correct+' · '+(q.explain||'Kiểm tra lại nghĩa trong bộ từ.') : q.correct;
+    return `<div class="course-feedback ${right?'course-good':'course-bad'}" role="status"><strong>${right?'Đúng rồi':'Cần ôn lại'}</strong><p>Đáp án: ${esc(answer)}</p></div>`;
   }
   function renderPractice() {
     const q=current(); if(!q)return;
     const a=saved(); const total=state.items.length, done=state.items.filter(x=>answered(x,state.answers[x.id]||{})).length;
-    $('practiceCount').textContent=`C�u ${state.index+1}/${total} � da l�m ${done}`;
+    $('practiceCount').textContent=`Câu ${state.index+1}/${total} · đã làm ${done}`;
     $('practiceBar').style.width=((state.index+1)/total*100)+'%';
     let input='';
     if(q.kind==='match') {
       const pairs=a.pairs||[];
-      input=`<p class="course-hint">Ch?m m?t t?, r?i ch?m nghia tuong ?ng. C� th? ch?n l?i d? s?a.</p><div class="course-match">
-        <div>${q.words.map((w,i)=>`<button type="button" data-word="${i}" class="course-choice ${state.selectedWord===i?'active':''} ${pairs[i]!==undefined?'paired':''}">${i+1}. ${esc(w)} ${pairs[i]!==undefined?' '+String.fromCharCode(65+Number(pairs[i])):''}</button>`).join('')}</div>
+      input=`<p class="course-hint">Chạm một từ, rồi chạm nghĩa tương ứng. Có thể chọn lại để sửa.</p><div class="course-match">
+        <div>${q.words.map((w,i)=>`<button type="button" data-word="${i}" class="course-choice ${state.selectedWord===i?'active':''} ${pairs[i]!==undefined?'paired':''}">${i+1}. ${esc(w)} ${pairs[i]!==undefined?'↔ '+String.fromCharCode(65+Number(pairs[i])):''}</button>`).join('')}</div>
         <div>${q.meanings.map((m,i)=>`<button type="button" data-meaning="${i}" class="course-choice ${pairs.includes(i)?'paired':''}">${String.fromCharCode(65+i)}. ${esc(m)}</button>`).join('')}</div></div>`;
     } else if(q.kind==='trap') {
-      input=`<div class="course-choices">${['d�ng','sai'].map(x=>`<button type="button" data-choice="${x}" class="course-choice ${a.choice===x?'active':''}">${x==='d�ng'?'D�ng':'Sai'}</button>`).join('')}</div><label class="course-label">Gi?i th�ch l?a ch?n c?a b?n<textarea data-field="explanation" rows="4" placeholder="Vi?t nghia d�ng v� ph�n bi?t hai t?...">${esc(a.explanation||'')}</textarea></label>`;
+      input=`<div class="course-choices">${['đúng','sai'].map(x=>`<button type="button" data-choice="${x}" class="course-choice ${a.choice===x?'active':''}">${x==='đúng'?'Đúng':'Sai'}</button>`).join('')}</div><label class="course-label">Giải thích lựa chọn của bạn<textarea data-field="explanation" rows="4" placeholder="Viết nghĩa đúng và phân biệt hai từ...">${esc(a.explanation||'')}</textarea></label>`;
     } else if(q.kind==='pos') {
-      input=`<label class="course-label">Ch?n lo?i t?<select data-field="choice"><option value="">Ch?n m?t lo?i t?</option>${['n.','v.','adj.','adv.','pron.','prep.','conj.','intj.','int.','det.','num.','phr.','phrase'].map(x=>`<option value="${x}" ${a.choice===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="course-label">D?t m?t c�u d�ng t? n�y (gi�o vi�n duy?t)<textarea data-field="sentence" rows="4" placeholder="Vi?t c�u c?a b?n...">${esc(a.sentence||'')}</textarea></label>`;
+      input=`<label class="course-label">Chọn loại từ<select data-field="choice"><option value="">Chọn một loại từ</option>${['n.','v.','adj.','adv.','pron.','prep.','conj.','intj.','int.','det.','num.','phr.','phrase'].map(x=>`<option value="${x}" ${a.choice===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="course-label">Đặt một câu dùng từ này (giáo viên duyệt)<textarea data-field="sentence" rows="4" placeholder="Viết câu của bạn...">${esc(a.sentence||'')}</textarea></label>`;
     } else if(q.kind==='recall'||q.kind==='ipa'||q.kind==='coverage') {
-      input=`${q.kind==='ipa'?`<button type="button" class="course-listen" data-speak="${esc(q.correct)}">?? Nghe ph�t �m Anh-M?</button>`:''}<label class="course-label">T? ti?ng Anh<input data-field="value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a.value||'')}" placeholder="Nh?p t? ho?c c?m t?"></label>${q.kind==='recall'?'<p class="course-hint">Ch? hoa v� ch? thu?ng d?u du?c ch?p nh?n.</p>':''}`;
+      input=`${q.kind==='ipa'?`<button type="button" class="course-listen" data-speak="${esc(q.correct)}">🔊 Nghe phát âm Anh–Mỹ</button>`:''}<label class="course-label">Từ tiếng Anh<input data-field="value" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(a.value||'')}" placeholder="Nhập từ hoặc cụm từ"></label>${q.kind==='recall'?'<p class="course-hint">Chữ hoa và chữ thường đều được chấp nhận.</p>':''}`;
     } else {
-      input=`<label class="course-label">${q.kind==='dialogue'?'Nh?p h?i tho?i ho?c n?i dung b?n s? n�i':'Vi?t c�u tr? l?i'}<textarea data-field="value" rows="7" placeholder="Vi?t c�u tr? l?i c?a b?n; b�i n�i v� vi?t c?n gi�o vi�n nh?n x�t.">${esc(a.value||'')}</textarea></label><p class="course-hint">B�i n�y luu tr�n thi?t b? c?a b?n. Gi�o vi�n ch?m theo: d�ng nghia, d�ng lo?i t?, d�ng ng? c?nh v� y�u c?u l?p lu?n c?a level.</p>`;
+      input=`<label class="course-label">${q.kind==='dialogue'?'Nhập hội thoại hoặc nội dung bạn sẽ nói':'Viết câu trả lời'}<textarea data-field="value" rows="7" placeholder="Viết câu trả lời của bạn; bài nói và viết cần giáo viên nhận xét.">${esc(a.value||'')}</textarea></label><p class="course-hint">Bài này lưu trên thiết bị của bạn. Giáo viên chấm theo: đúng nghĩa, đúng loại từ, đúng ngữ cảnh và yêu cầu lập luận của level.</p>`;
     }
-    $('practiceCard').innerHTML=`<article class="course-question"><div class="week-tag">${esc(state.topic.level)} � ${esc(state.topic.topic)} � ${esc(q.title)}</div><h3>C�u ${state.index+1}</h3><p class="course-prompt">${promptText(q.prompt)}</p>${input}${resultLine(q,a)}</article>`;
+    $('practiceCard').innerHTML=`<article class="course-question"><div class="week-tag">${esc(state.topic.level)} · ${esc(state.topic.topic)} · ${esc(q.title)}</div><h3>Câu ${state.index+1}</h3><p class="course-prompt">${promptText(q.prompt)}</p>${input}${resultLine(q,a)}</article>`;
     $('practicePrev').disabled=state.index===0;
     $('practiceNext').disabled=state.index===total-1;
-    $('practiceReveal').textContent=state.submitted?'Xem k?t qu?':'N?p b�i';
+    $('practiceReveal').textContent=state.submitted?'Xem kết quả':'Nộp bài';
     $('practiceShuffle').hidden=!state.submitted;
     $('practiceReset').hidden=!state.submitted;
-    $('practiceShuffle').textContent='L�m l?i c�u sai';
-    $('practiceReset').textContent='L�m l?i to�n b?';
+    $('practiceShuffle').textContent='Làm lại câu sai';
+    $('practiceReset').textContent='Làm lại toàn bộ';
   }
   $('practiceCard').addEventListener('input',e=>{
     const f=e.target.dataset.field;if(!f)return;
@@ -107,15 +107,15 @@ function initCoursePractice({ $, escapeHTML, playChoice, speakText }) {
   function practiceToggle(){
     if(state.submitted){showSummary();return;}
     const missing=state.items.findIndex(q=>!answered(q,state.answers[q.id]||{}));
-    if(missing>=0){state.index=missing;persist();renderPractice();$('practiceCard').insertAdjacentHTML('afterbegin','<p class="course-alert" role="alert">L�m c�u n�y tru?c khi n?p nh�.</p>');return;}
+    if(missing>=0){state.index=missing;persist();renderPractice();$('practiceCard').insertAdjacentHTML('afterbegin','<p class="course-alert" role="alert">Làm câu này trước khi nộp nhé.</p>');return;}
     state.submitted=true;persist();showSummary();
   }
   function showSummary(){
     const autoItems=state.items.filter(auto),correct=autoItems.filter(q=>isCorrect(q,state.answers[q.id]||{}));
     const open=state.items.filter(q=>!auto(q));
     const wrong=autoItems.filter(q=>!isCorrect(q,state.answers[q.id]||{}));
-    $('practiceCard').innerHTML=`<section class="course-summary"><h3>Da n?p b�i � ${esc(state.topic.topic)}</h3><p><strong>${correct.length}/${autoItems.length}</strong> c�u t? ch?m d�ng � ${open.length} c�u n�i/vi?t ch? gi�o vi�n nh?n x�t.</p><p>Ti�u ch� b�i m?: d�ng t? d�ng nghia, d�ng lo?i t?, d�ng ng? c?nh v� tr? l?i d? y�u c?u c?a c?p d?.</p><div class="course-review-list">${state.items.map((q,i)=>`<button type="button" data-review="${i}" class="course-choice">${i+1}. ${esc(q.title)} � ${auto(q)?(isCorrect(q,state.answers[q.id]||{})?'D�ng':'C?n �n'):'Gi�o vi�n duy?t'}</button>`).join('')}</div><p>${wrong.length?'Ch?n "L�m l?i c�u sai" d? th? l?i nh?ng c�u t? ch?m chua d�ng.':'R?t t?t! C� th? xem l?i t?ng c�u ho?c chuy?n ch? d?.'}</p></section>`;
-    $('practiceReveal').textContent='Xem k?t qu?'; $('practiceShuffle').hidden=!wrong.length;$('practiceReset').hidden=false;
+    $('practiceCard').innerHTML=`<section class="course-summary"><h3>Đã nộp bài · ${esc(state.topic.topic)}</h3><p><strong>${correct.length}/${autoItems.length}</strong> câu tự chấm đúng · ${open.length} câu nói/viết chờ giáo viên nhận xét.</p><p>Tiêu chí bài mở: dùng từ đúng nghĩa, đúng loại từ, đúng ngữ cảnh và trả lời đủ yêu cầu của cấp độ.</p><div class="course-review-list">${state.items.map((q,i)=>`<button type="button" data-review="${i}" class="course-choice">${i+1}. ${esc(q.title)} · ${auto(q)?(isCorrect(q,state.answers[q.id]||{})?'Đúng':'Cần ôn'):'Giáo viên duyệt'}</button>`).join('')}</div><p>${wrong.length?'Chọn “Làm lại câu sai” để thử lại những câu tự chấm chưa đúng.':'Rất tốt! Có thể xem lại từng câu hoặc chuyển chủ đề.'}</p></section>`;
+    $('practiceReveal').textContent='Xem kết quả'; $('practiceShuffle').hidden=!wrong.length;$('practiceReset').hidden=false;
     $('practiceCard').querySelectorAll('[data-review]').forEach(b=>b.addEventListener('click',()=>{state.index=Number(b.dataset.review);persist();renderPractice();}));
   }
   function retry(wrongOnly) {
