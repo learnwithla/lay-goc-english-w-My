@@ -53,7 +53,6 @@ const $ = id => document.getElementById(id);
     waterState.bonusMeters = Math.max(0,Number(waterState.bonusMeters) || 0);
     function saveWater() { localStorage.setItem(WATER_KEY,JSON.stringify(waterState)); }
     const soundFiles = {
-      click: 'assets/click-next.wav',
       flashcard: 'assets/flashcard-next.wav',
       level: 'assets/level-or-practice.wav',
       rocket: 'assets/rocket-whoosh.wav',
@@ -63,7 +62,6 @@ const $ = id => document.getElementById(id);
     const soundPlayers = Object.fromEntries(Object.entries(soundFiles).map(([kind, file]) => {
       const player = new Audio(file);
       player.preload = kind === 'water' ? 'none' : 'auto';
-      if(kind === 'click') player.volume = 0.25;
       return [kind, player];
     }));
     function playSound(kind) {
@@ -80,8 +78,7 @@ const $ = id => document.getElementById(id);
       if(target?.id === 'replayHamsterSpace') return; // launchSpace plays only the rocket file.
       if(event.target.closest?.('.speaker-btn, .course-listen, [data-speak]')) return; // Pronunciation only.
       if(event.target.closest?.('#flashCard, #vocabPrev, #vocabNext, #vocabFlip, #vocabShuffle')) playSound('flashcard');
-      else if(target?.matches?.('[data-level], [data-route="practice"], #practiceSet, #practiceMode')) playSound('level');
-      else if(target?.matches?.('#practicePrev, #practiceNext')) playSound('click');
+      else if(target?.matches?.('[data-level]')) playSound('level');
     }, true);
     function closeSpace() { clearTimeout(spaceTimer); $('hamsterSpace').hidden = true; lastStudyAction = Date.now(); updateJourney(); }
     function launchSpace() {
@@ -334,8 +331,8 @@ const $ = id => document.getElementById(id);
       const tag = document.activeElement.tagName;
       if(['INPUT','SELECT','TEXTAREA'].includes(tag)) return;
       const active = document.querySelector('.view.active')?.id;
-      if(e.key==='ArrowRight') { if(active==='vocab') { playSound('flashcard'); vocabNext(); } else if(active==='practice') { playSound('click'); practiceNext(); } }
-      if(e.key==='ArrowLeft') { if(active==='vocab') { playSound('flashcard'); vocabPrev(); } else if(active==='practice') { playSound('click'); practicePrev(); } }
+      if(e.key==='ArrowRight') { if(active==='vocab') { playSound('flashcard'); vocabNext(); } else if(active==='practice') { practiceNext(); } }
+      if(e.key==='ArrowLeft') { if(active==='vocab') { playSound('flashcard'); vocabPrev(); } else if(active==='practice') { practicePrev(); } }
       if(e.code==='Space') { if(document.activeElement?.matches?.('button, a')) return; e.preventDefault(); if(active==='vocab') playSound('flashcard'); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
     });
 
