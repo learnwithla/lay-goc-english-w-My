@@ -73,7 +73,8 @@ const $ = id => document.getElementById(id);
     document.addEventListener('click', event => {
       const target = event.target.closest?.('button, a, select, input, [role="button"]');
       if(target?.id === 'replayHamsterSpace') return; // launchSpace plays only the rocket file.
-      if(target?.id === 'vocabNext') playSound('flashcard');
+      if(event.target.closest?.('.speaker-btn, .course-listen, [data-speak]')) return; // Pronunciation only.
+      if(event.target.closest?.('#flashCard, #vocabPrev, #vocabNext, #vocabFlip, #vocabShuffle')) playSound('flashcard');
       else if(target?.matches?.('[data-level], [data-route="practice"], #practiceSet, #practiceMode')) playSound('level');
       else playSound('click');
     }, true);
@@ -313,8 +314,8 @@ const $ = id => document.getElementById(id);
       if(['INPUT','SELECT','TEXTAREA'].includes(tag)) return;
       const active = document.querySelector('.view.active')?.id;
       if(e.key==='ArrowRight') { if(active==='vocab') { playSound('flashcard'); vocabNext(); } else if(active==='practice') { playSound('click'); practiceNext(); } }
-      if(e.key==='ArrowLeft') { if(active==='vocab') { playSound('click'); vocabPrev(); } else if(active==='practice') { playSound('click'); practicePrev(); } }
-      if(e.code==='Space') { if(document.activeElement?.classList?.contains('speaker-btn')) return; e.preventDefault(); if(active==='vocab' || active==='practice') playSound('click'); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
+      if(e.key==='ArrowLeft') { if(active==='vocab') { playSound('flashcard'); vocabPrev(); } else if(active==='practice') { playSound('click'); practicePrev(); } }
+      if(e.code==='Space') { if(document.activeElement?.matches?.('button, a')) return; e.preventDefault(); if(active==='vocab' || active==='practice') playSound(active==='vocab' ? 'flashcard' : 'click'); active==='vocab' ? vocabToggle() : active==='practice' ? practiceToggle() : null; }
     });
 
 
