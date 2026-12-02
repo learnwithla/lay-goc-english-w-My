@@ -115,28 +115,28 @@
 
 /* From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/wet-mayfly-23
 MIT License, Copyright (c) Nawsome */
-:root{--bg:#FEF1F7;--card:#fff;--ink:#5A0016;--muted:#87536a;--line:#f0c9d9;--purple:#b41650;--purple-soft:#fce3ed;--green:#a62a5a;--yellow:#ffdae9;--orange:#EA8EAB;--shadow:0 22px 60px rgba(90,0,22,.11)}
-body{background:radial-gradient(circle at 95% 0%,#FFC9E2 0 16%,transparent 38%),radial-gradient(circle at 0% 75%,#f8d8e7 0 12%,transparent 38%),#FEF1F7}
+:root{--bg:#fcfcfd;--card:#fff;--ink:#382b35;--muted:#70626c;--line:#ebe4e9;--purple:#9e3f67;--purple-soft:#f9edf3;--green:#8d5972;--yellow:#fff2dc;--orange:#eaa6bf;--shadow:0 16px 42px rgba(75,51,67,.07)}
+body{background:radial-gradient(ellipse at 95% 0%,rgba(245,220,234,.55),transparent 36%),radial-gradient(ellipse at 0% 75%,rgba(229,236,252,.48),transparent 38%),linear-gradient(140deg,#fff 0%,#fcfcfd 58%,#fffdfb 100%)}
 .nav button:hover,.nav button.active{background:#5A0016;color:#fff;border-color:#5A0016}
 .btn{background:#5A0016;box-shadow:0 10px 22px rgba(90,0,22,.2)}
 .btn.secondary:hover{border-color:#5A0016;color:#5A0016}
 .learning-hero{min-height:calc(100vh - 150px)}
-.learning-hero-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:clamp(18px,4vw,54px);align-items:center;background:linear-gradient(145deg,#fff 10%,#FEF1F7 100%);overflow:hidden}
+.learning-hero-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:clamp(18px,4vw,54px);align-items:center;background:linear-gradient(145deg,#fff 20%,#fff 70%,#fcf7fa 100%);overflow:hidden}
 .learning-hero .hero-title{font-size:clamp(48px,6.4vw,88px);line-height:1.02}
 .learning-hero .subtitle{max-width:650px}
 .level-heading{font-size:24px;letter-spacing:-.04em;margin:32px 0 14px}
 .level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .level-card{padding:16px 10px;min-height:126px;text-align:left;border:1px solid #e8a8c2;background:#fff;border-radius:20px;cursor:pointer;color:#5A0016;transition:transform .2s,box-shadow .2s,background .2s}
-.level-card:hover,.level-card:focus-visible{transform:translateY(-5px);box-shadow:0 14px 30px #5A001622;background:#FFC9E2;outline:2px solid #EA8EAB}
+.level-card:hover,.level-card:focus-visible{transform:translateY(-5px);box-shadow:0 14px 30px #5A001622;background:#fbe9f1;outline:2px solid #dda8bd}
 .level-card span{display:block;font-size:30px;font-weight:950;letter-spacing:-.06em}
 .level-card strong,.level-card small{display:block;margin-top:6px}
 .level-card small{color:#87536a;line-height:1.25}
 .level-note{color:#87536a;font-size:14px;margin:14px 0 0}
-.journey-counter{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;background:#FFC9E2;border:1px solid #EA8EAB;border-radius:18px;padding:12px 16px;margin-top:22px;width:fit-content}
+.journey-counter{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;background:#fff9fc;border:1px solid #f0dce6;border-radius:18px;padding:12px 16px;margin-top:22px;width:fit-content}
 .journey-counter strong{font-size:28px}.journey-counter small{width:100%;color:#87536a}
-.hamster-panel{min-height:380px;background:linear-gradient(165deg,#FFC9E2,#FEF1F7);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;border:1px solid #EA8EAB}
+.hamster-panel{min-height:380px;background:linear-gradient(165deg,#fff,#f9eef5 58%,#f3f4fb);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;border:1px solid #f0e3ed}
 .hamster-caption{font-weight:900;font-size:21px;margin-top:18px}.hamster-panel p{color:#87536a;line-height:1.4}
-.level-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#FFC9E2;padding:12px 16px;border-radius:16px;margin-top:18px;font-weight:900}
+.level-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff9fc;border:1px solid #f0e3ed;padding:12px 16px;border-radius:16px;margin-top:18px;font-weight:900}
 .text-link{border:0;background:transparent;color:#5A0016;text-decoration:underline;cursor:pointer;font-weight:800}
 .my-hamster-scene{--dur:1s;position:relative;width:12em;height:12em;font-size:clamp(13px,1.8vw,18px);flex:none}
 .my-hamster-wheel,.my-hamster,.my-hamster div,.my-hamster-spoke{position:absolute}
