@@ -111,3 +111,62 @@
     .resource-table{width:100%;border-collapse:separate;border-spacing:0 10px}.resource-table th{text-align:left;color:var(--muted);font-size:13px;padding:0 10px}.resource-row td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 10px;vertical-align:top}.resource-row td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}.resource-row td:last-child{border-right:1px solid var(--line);border-radius:0 16px 16px 0}.resource-title{font-weight:950}.resource-link{color:var(--purple);font-weight:900;word-break:break-all;text-decoration:underline;text-underline-offset:3px;display:inline-block;margin-top:6px}.resource-link:hover{filter:brightness(.9)}.editable-cell{outline:none;border-radius:8px}.editable-cell:focus{background:var(--purple-soft)}.link-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.mini-link-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:6px 9px;font-size:12px;font-weight:900;cursor:pointer}.mini-link-btn:hover{border-color:var(--purple);color:var(--purple)}.danger-btn{border:1px solid #e0b0a8;background:#fff0ed;color:#8d2a1b;border-radius:12px;padding:8px 10px;font-weight:900;cursor:pointer}
     @media(max-width:1100px){.option-grid.expanded{grid-template-columns:repeat(2,minmax(0,1fr))}.glossary-layout{grid-template-columns:1fr}.glossary-toc{max-height:360px}}
     @media(max-width:720px){.option-grid.expanded{grid-template-columns:1fr}.resource-form{grid-template-columns:1fr}.glossary-table{min-width:640px}.toc-panel,.glossary-table-panel,.resource-card{padding:16px}}
+
+
+/* From Uiverse.io by Nawsome - https://uiverse.io/Nawsome/wet-mayfly-23
+MIT License, Copyright (c) Nawsome */
+:root{--bg:#FEF1F7;--card:#fff;--ink:#5A0016;--muted:#87536a;--line:#f0c9d9;--purple:#b41650;--purple-soft:#fce3ed;--green:#a62a5a;--yellow:#ffdae9;--orange:#EA8EAB;--shadow:0 22px 60px rgba(90,0,22,.11)}
+body{background:radial-gradient(circle at 95% 0%,#FFC9E2 0 16%,transparent 38%),radial-gradient(circle at 0% 75%,#f8d8e7 0 12%,transparent 38%),#FEF1F7}
+.nav button:hover,.nav button.active{background:#5A0016;color:#fff;border-color:#5A0016}
+.btn{background:#5A0016;box-shadow:0 10px 22px rgba(90,0,22,.2)}
+.btn.secondary:hover{border-color:#5A0016;color:#5A0016}
+.learning-hero{min-height:calc(100vh - 150px)}
+.learning-hero-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:clamp(18px,4vw,54px);align-items:center;background:linear-gradient(145deg,#fff 10%,#FEF1F7 100%);overflow:hidden}
+.learning-hero .hero-title{font-size:clamp(48px,6.4vw,88px);line-height:1.02}
+.learning-hero .subtitle{max-width:650px}
+.level-heading{font-size:24px;letter-spacing:-.04em;margin:32px 0 14px}
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.level-card{padding:16px 10px;min-height:126px;text-align:left;border:1px solid #e8a8c2;background:#fff;border-radius:20px;cursor:pointer;color:#5A0016;transition:transform .2s,box-shadow .2s,background .2s}
+.level-card:hover,.level-card:focus-visible{transform:translateY(-5px);box-shadow:0 14px 30px #5A001622;background:#FFC9E2;outline:2px solid #EA8EAB}
+.level-card span{display:block;font-size:30px;font-weight:950;letter-spacing:-.06em}
+.level-card strong,.level-card small{display:block;margin-top:6px}
+.level-card small{color:#87536a;line-height:1.25}
+.level-note{color:#87536a;font-size:14px;margin:14px 0 0}
+.journey-counter{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;background:#FFC9E2;border:1px solid #EA8EAB;border-radius:18px;padding:12px 16px;margin-top:22px;width:fit-content}
+.journey-counter strong{font-size:28px}.journey-counter small{width:100%;color:#87536a}
+.hamster-panel{min-height:380px;background:linear-gradient(165deg,#FFC9E2,#FEF1F7);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;border:1px solid #EA8EAB}
+.hamster-caption{font-weight:900;font-size:21px;margin-top:18px}.hamster-panel p{color:#87536a;line-height:1.4}
+.level-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#FFC9E2;padding:12px 16px;border-radius:16px;margin-top:18px;font-weight:900}
+.text-link{border:0;background:transparent;color:#5A0016;text-decoration:underline;cursor:pointer;font-weight:800}
+.my-hamster-scene{--dur:1s;position:relative;width:12em;height:12em;font-size:clamp(13px,1.8vw,18px);flex:none}
+.my-hamster-wheel,.my-hamster,.my-hamster div,.my-hamster-spoke{position:absolute}
+.my-hamster-wheel,.my-hamster-spoke{border-radius:50%;top:0;left:0;width:100%;height:100%}
+.my-hamster-wheel{background:radial-gradient(100% 100% at center,hsla(0,0%,60%,0) 47.8%,hsl(0,0%,60%) 48%);z-index:2}
+.my-hamster{animation:myHamster var(--dur) ease-in-out infinite;top:50%;left:calc(50% - 3.5em);width:7em;height:3.75em;transform:rotate(4deg) translate(-.8em,1.85em);transform-origin:50% 0;z-index:1}
+.my-hamster-head{animation:myHamsterHead var(--dur) ease-in-out infinite;background:hsl(30,90%,55%);border-radius:70% 30% 0 100%/40% 25% 25% 60%;box-shadow:0 -.25em 0 hsl(30,90%,80%) inset,.75em -1.55em 0 hsl(30,90%,90%) inset;top:0;left:-2em;width:2.75em;height:2.5em;transform-origin:100% 50%}
+.my-hamster-ear{animation:myHamsterEar var(--dur) ease-in-out infinite;background:hsl(0,90%,85%);border-radius:50%;box-shadow:-.25em 0 hsl(30,90%,55%) inset;top:-.25em;right:-.25em;width:.75em;height:.75em;transform-origin:50% 75%}
+.my-hamster-eye{animation:myHamsterEye var(--dur) linear infinite;background:#000;border-radius:50%;top:.375em;left:1.25em;width:.5em;height:.5em}
+.my-hamster-nose{background:hsl(0,90%,75%);border-radius:35% 65% 85% 15%/70% 50% 50% 30%;top:.75em;left:0;width:.2em;height:.25em}
+.my-hamster-body{animation:myHamsterBody var(--dur) ease-in-out infinite;background:hsl(30,90%,90%);border-radius:50% 30% 50% 30%/15% 60% 40% 40%;box-shadow:.1em .75em 0 hsl(30,90%,55%) inset,.15em -.5em 0 hsl(30,90%,80%) inset;top:.25em;left:2em;width:4.5em;height:3em;transform-origin:17% 50%;transform-style:preserve-3d}
+.my-hamster-limb-fr,.my-hamster-limb-fl{clip-path:polygon(0 0,100% 0,70% 80%,60% 100%,0 100%,40% 80%);top:2em;left:.5em;width:1em;height:1.5em;transform-origin:50% 0}
+.my-hamster-limb-fr{animation:myHamsterFR var(--dur) linear infinite;background:linear-gradient(hsl(30,90%,80%) 80%,hsl(0,90%,75%) 80%);transform:rotate(15deg) translateZ(-1px)}
+.my-hamster-limb-fl{animation:myHamsterFL var(--dur) linear infinite;background:linear-gradient(hsl(30,90%,90%) 80%,hsl(0,90%,85%) 80%);transform:rotate(15deg)}
+.my-hamster-limb-br,.my-hamster-limb-bl{border-radius:.75em .75em 0 0;clip-path:polygon(0 0,100% 0,100% 30%,70% 90%,70% 100%,30% 100%,40% 90%,0 30%);top:1em;left:2.8em;width:1.5em;height:2.5em;transform-origin:50% 30%}
+.my-hamster-limb-br{animation:myHamsterBR var(--dur) linear infinite;background:linear-gradient(hsl(30,90%,80%) 90%,hsl(0,90%,75%) 90%);transform:rotate(-25deg) translateZ(-1px)}
+.my-hamster-limb-bl{animation:myHamsterBL var(--dur) linear infinite;background:linear-gradient(hsl(30,90%,90%) 90%,hsl(0,90%,85%) 90%);transform:rotate(-25deg)}
+.my-hamster-tail{animation:myHamsterTail var(--dur) linear infinite;background:hsl(0,90%,85%);border-radius:.25em 50% 50% .25em;box-shadow:0 -.2em 0 hsl(0,90%,75%) inset;top:1.5em;right:-.5em;width:1em;height:.5em;transform:rotate(30deg) translateZ(-1px);transform-origin:.25em .25em}
+.my-hamster-spoke{animation:myHamsterSpoke var(--dur) linear infinite;background:radial-gradient(100% 100% at center,hsl(0,0%,60%) 4.8%,hsla(0,0%,60%,0) 5%),linear-gradient(hsla(0,0%,55%,0) 46.9%,hsl(0,0%,65%) 47% 52.9%,hsla(0,0%,65%,0) 53%) 50% 50%/99% 99% no-repeat}
+@keyframes myHamster{from,to{transform:rotate(4deg) translate(-.8em,1.85em)}50%{transform:rotate(0) translate(-.8em,1.85em)}}
+@keyframes myHamsterHead{from,25%,50%,75%,to{transform:rotate(0)}12.5%,37.5%,62.5%,87.5%{transform:rotate(8deg)}}
+@keyframes myHamsterEye{from,90%,to{transform:scaleY(1)}95%{transform:scaleY(0)}}
+@keyframes myHamsterEar{from,25%,50%,75%,to{transform:rotate(0)}12.5%,37.5%,62.5%,87.5%{transform:rotate(12deg)}}
+@keyframes myHamsterBody{from,25%,50%,75%,to{transform:rotate(0)}12.5%,37.5%,62.5%,87.5%{transform:rotate(-2deg)}}
+@keyframes myHamsterFR{from,25%,50%,75%,to{transform:rotate(50deg) translateZ(-1px)}12.5%,37.5%,62.5%,87.5%{transform:rotate(-30deg) translateZ(-1px)}}
+@keyframes myHamsterFL{from,25%,50%,75%,to{transform:rotate(-30deg)}12.5%,37.5%,62.5%,87.5%{transform:rotate(50deg)}}
+@keyframes myHamsterBR{from,25%,50%,75%,to{transform:rotate(-60deg) translateZ(-1px)}12.5%,37.5%,62.5%,87.5%{transform:rotate(20deg) translateZ(-1px)}}
+@keyframes myHamsterBL{from,25%,50%,75%,to{transform:rotate(20deg)}12.5%,37.5%,62.5%,87.5%{transform:rotate(-60deg)}}
+@keyframes myHamsterTail{from,25%,50%,75%,to{transform:rotate(30deg) translateZ(-1px)}12.5%,37.5%,62.5%,87.5%{transform:rotate(10deg) translateZ(-1px)}}
+@keyframes myHamsterSpoke{from{transform:rotate(0)}to{transform:rotate(-1turn)}}
+@media(max-width:980px){.learning-hero-card{grid-template-columns:1fr}.hamster-panel{min-height:280px;order:-1}.my-hamster-scene{font-size:14px}.level-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.app{width:min(100% - 20px,1180px);padding-top:14px}.learning-hero-card{padding:20px;border-radius:24px}.learning-hero .hero-title{font-size:clamp(42px,11vw,62px)}.hamster-panel{min-height:240px;padding:18px}.my-hamster-scene{font-size:12px}.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.level-card{min-height:112px}.journey-counter{width:100%}}
+@media(prefers-reduced-motion:reduce){.my-hamster-scene *{animation:none!important}.level-card{transition:none}}
