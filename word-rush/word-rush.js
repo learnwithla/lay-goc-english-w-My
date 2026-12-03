@@ -21,27 +21,29 @@ function configureLevel(key){
  const widths=island?[1580,1488,1488,1580]:city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
  backgrounds=widths.map((_,i)=>asset(island?'a2/scene-0'+(i+1)+'.jpg':city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
  map=[];mapWidth=0;
- function tile(scene,mirror=false){map.push({scene,mirror,left:mapWidth,width:widths[scene]});mapWidth+=widths[scene];}
- if(island){
+ function tile(scene,mirror=false,width=widths[scene]){
+   map.push({scene,mirror,left:mapWidth,width,fullWidth:widths[scene]});
+   mapWidth+=width;
+ }
+ if(city||island){
+   const sceneCounts=island?[12,13,13,12]:[6,6,7,7,7,7];
+   const spacing=1220;
+   let position=1050;
    obstacles=[];
-   for(const [scene,width] of widths.entries()){
-     const left=mapWidth, total=scene===1||scene===2?13:12;
-     for(let repeat=0;repeat<5;repeat++) tile(scene,repeat%2===1);
+   for(const [scene,total] of sceneCounts.entries()){
      for(let i=0;i<total;i++){
-       obstacles.push({x:left+620+i*(width*5-2100)/(total-1),type:(scene+i)%6});
+       obstacles.push({x:position,type:(scene+i)%(island?6:3)});
+       position+=spacing+(levels[key].checkpoints.includes(obstacles.length)?500:0);
+     }
+     const end=scene===sceneCounts.length-1?obstacles.at(-1).x+1040:position-spacing/2;
+     let mirror=false;
+     while(mapWidth<end){
+       tile(scene,mirror,Math.min(widths[scene],end-mapWidth));
+       mirror=!mirror;
      }
    }
    finish=mapWidth-420;
-   props=Array.from({length:6},(_,i)=>asset('a2/prop-0'+(i+1)+'.png'));
- }else if(city){
-   obstacles=[];
-   for(const [scene,w] of widths.entries()){
-     const left=mapWidth,n=scene<2?6:7;
-     tile(scene);tile(scene,true);tile(scene);
-     for(let i=0;i<n;i++)obstacles.push({x:left+620+i*(w*3-1100)/(n-1),type:(scene+i)%3});
-   }
-   finish=mapWidth-220;
-   props=Array.from({length:5},(_,i)=>asset('a1/prop-0'+(i+1)+'.png'));
+   props=Array.from({length:island?6:5},(_,i)=>asset((island?'a2':'a1')+'/prop-0'+(i+1)+'.png'));
  }else{
    obstacles=Array.from({length:count},(_,i)=>({x:1050+i*1050+(i>=15?500:0),type:[0,1,2,0,2,1][i%6]}));
    [0,1,2,3].forEach(i=>tile(i));
@@ -54,7 +56,7 @@ function configureLevel(key){
  }
  hamster=asset(island?'a2/hamster.png':city?'a1/hamster.png':'Golden Hamster Animation Sprite Sheet.png');
  reward=asset(island?'a2/lobster.png':city?'a1/croissant.png':'Golden Chestnut in a Sage Burr.png');
- checkpoints=new Map(levels[key].checkpoints.map(i=>[i,obstacles[i-1].x+(city?370:470)]));
+ checkpoints=new Map(levels[key].checkpoints.map(i=>[i,obstacles[i-1].x+470]));
 }
 let state = 'home', beforePause, dialogMode, index = 0, x = 120;
 let seconds = duration, last = 0, elapsed = 0, jumpTime = 0, yJump = 0;
@@ -323,11 +325,12 @@ function draw(){
     const image=backgrounds[tile.scene];
     if(tile.left+tile.width<=camera || tile.left>=camera+worldWidth || !ready(image)) continue;
     ctx.save();
+    const sourceWidth=image.naturalWidth*tile.width/tile.fullWidth;
     if(tile.mirror){
       ctx.translate(tile.left+tile.width,0);
       ctx.scale(-1,1);
-      ctx.drawImage(image,0,0,tile.width+.5,941);
-    }else ctx.drawImage(image,tile.left,0,tile.width+.5,941);
+      ctx.drawImage(image,image.naturalWidth-sourceWidth,0,sourceWidth,image.naturalHeight,0,0,tile.width+.5,941);
+    }else ctx.drawImage(image,0,0,sourceWidth,image.naturalHeight,tile.left,0,tile.width+.5,941);
     ctx.restore();
   }
   function drawProp(image,at,width){
@@ -378,7 +381,7 @@ function frame(now){
   if(!['paused','checkpoint'].includes(state)) elapsed+=dt;
   if(state==='run'){
     const stop=obstacles[index].x-186;
-    x=Math.min(stop,x+(level==='A2'?390:230)*dt);
+    x=Math.min(stop,x+230*dt);
     if(x>=stop) ask();
   }else if(state==='restApproach'){
     const stop=checkpoints.get(index);
