@@ -86,3 +86,10 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 .wr-level-open .wr-level-name strong {font-size:clamp(2rem,8vmin,5.5rem)}
 .wr-level-open .wr-level-name small {margin-top:3px}
 #wr-music{background:#fff;border:1px solid #84996a;border-radius:12px;padding:10px 14px;color:#26371d;cursor:pointer;min-height:44px}
+
+#start-a1 .wr-level-face{background-image:linear-gradient(0deg,#291713 0%,#442c1cbd 29%,transparent 70%),url("a1/scene-01.jpg");background-position:48% center;background-size:cover}
+#start-a1{background:linear-gradient(145deg,#f5d4ac,#a15e48);border-color:#e7bb9a}
+.wr-home-link,.wr-game-nav button{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid #84996a;border-radius:12px;color:#26371d;background:#fff;text-decoration:none;text-shadow:none;white-space:nowrap;cursor:pointer;min-height:44px}
+.wr-selector-home{position:absolute;z-index:5;top:12px;left:12px}
+.wr-game-nav{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:580px){.wr-selector-home{font-size:.73rem;padding:4px 6px;min-height:34px}.wr-game-nav{width:100%}.wr-game-nav>*{font-size:.75rem;padding:4px 8px;min-height:36px}#quiz{padding-top:110px}}

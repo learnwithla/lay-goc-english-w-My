@@ -3,17 +3,15 @@
 MIT License, Copyright (c) 1osm (Alienshtain)
 From Uiverse.io by mnikita7767 - https://uiverse.io/mnikita7767/wicked-parrot-99
 MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush · Chọn trình độ</title><link rel="stylesheet" href="word-rush.css?v=game-audio-1">
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush · Chọn trình độ</title><link rel="stylesheet" href="word-rush.css?v=a1-market-1">
 <style>#question-kind{color:#526749;font-size:.85rem;font-weight:700;margin:8px 0 0}#question-sub:empty{display:none}#choices form{display:flex;flex-wrap:wrap;gap:8px;width:100%}#choices input{flex:1;min-width:0;padding:10px;border:1px solid #84996a;border-radius:10px;font:inherit}</style><main>
 <section id="home" class="wr-level-select" aria-labelledby="wr-level-title">
-  <header class="wr-level-header"><span>Word Rush</span><h1 id="wr-level-title">Chọn trình độ</h1></header>
+  <a class="wr-home-link wr-selector-home" href="../#home">← Trang chủ</a><header class="wr-level-header"><span>Word Rush</span><h1 id="wr-level-title">Chọn trình độ</h1></header>
   <div class="wr-level-fan" aria-label="Năm trình độ Word Rush">
     <button class="wr-level-card wr-level-open" id="start" data-fan-slot="0" type="button" aria-label="A0 · Rừng Hạt Dẻ · Bắt đầu chạy">
       <span class="wr-level-face"><span class="wr-level-name"><strong>A0</strong><span>Rừng Hạt Dẻ</span><small>Bắt đầu chạy →</small></span></span>
     </button>
-    <button class="wr-level-card wr-level-locked"  data-fan-slot="1" type="button" aria-label="A1 · Coming soon">
-      <span class="wr-level-face"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A1</strong><span>Coming soon</span></span></span>
-    </button>
+    <button class="wr-level-card wr-level-open" id="start-a1" data-fan-slot="1" type="button" aria-label="A1 · Phố Chợ Cuối Tuần · Bắt đầu chạy"><span class="wr-level-face"><span class="wr-level-name"><strong>A1</strong><span>Phố Chợ Cuối Tuần</span><small>Bắt đầu chạy →</small></span></span></button>
     <button class="wr-level-card wr-level-locked"  data-fan-slot="2" type="button" aria-label="A2 · Coming soon">
       <span class="wr-level-face"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A2</strong><span>Coming soon</span></span></span>
     </button>
@@ -28,12 +26,12 @@ MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
   <nav class="wr-level-controls" aria-label="Xoay thẻ trình độ"><button type="button" id="wr-prev" aria-label="Thẻ trước">←</button><button type="button" id="wr-next" aria-label="Thẻ tiếp theo">→</button></nav>
   <p id="saved" class="wr-level-saved"></p>
 </section>
-<section id="play" hidden><header><h1>Rừng Hạt Dẻ</h1><output id="progress"></output><button id="wr-music" type="button">Tắt nhạc nền</button><button id="pause" type="button">Tạm dừng</button></header>
+<section id="play" hidden><header><h1 id="wr-map-title">Rừng Hạt Dẻ</h1><output id="progress"></output><div class="wr-game-nav"><a class="wr-home-link" href="../#home">Trang chủ</a><button id="wr-level-back" type="button">Trình độ</button><button id="wr-music" type="button">Tắt nhạc nền</button><button id="pause" type="button">Tạm dừng</button></div></header>
 <canvas id="scene" aria-label="Hamster chạy qua Rừng Hạt Dẻ"></canvas>
 <section id="quiz" hidden role="dialog" aria-labelledby="question"><div class="wr-question-panel"><div id="clock" role="progressbar" aria-label="Thời gian còn lại" aria-valuemin="0" aria-valuemax="22"><i></i></div><p id="remaining"></p><p id="question-kind"></p><h2 id="question"></h2><p id="question-sub"></p><div id="choices"></div><p id="feedback" role="status"></p></div></section>
 <p id="status" role="status"></p></section>
 </main>
 <!-- From Uiverse.io by mnikita7767 - https://uiverse.io/mnikita7767/wicked-parrot-99
 MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
-<dialog id="prompt" aria-labelledby="prompt-title"><div class="wr-prompt-inner"><div class="wr-prompt-content"><p id="prompt-title"></p></div><div class="wr-prompt-buttons"><button id="confirm" type="button">Tiếp tục</button><button id="cancel" type="button">Trang chủ</button></div></div></dialog>
-<script src="word-rush-vocab.js"></script><script src="word-rush.js?v=audio-mix-5pct"></script></html>
+<dialog id="prompt" aria-labelledby="prompt-title"><div class="wr-prompt-inner"><div class="wr-prompt-content"><p id="prompt-title"></p></div><div class="wr-prompt-buttons"><button id="confirm" type="button">Tiếp tục</button><button id="cancel" type="button">Chọn trình độ</button></div></div></dialog>
+<script src="word-rush-vocab.js"></script><script src="vocab-a1.js"></script><script src="word-rush.js?v=a1-market-1"></script></html>

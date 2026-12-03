@@ -1,245 +1,146 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), ctx = canvas.getContext('2d');
-const saveKey = 'word-rush-a0-v2';
-const count = 30;
-const halfway = count / 2;
-let duration = 22, questions = [];
-const floor = 667;
-const spacing = 1050;
-const widths = [1564,1456,1456,1456,1456,1564];
-const obstacles = Array.from({length:count}, (_,i) => ({
-  x:1050 + i*spacing + (i>=halfway ? 500 : 0),
-  type:[0,1,2,0,2,1][i%6]
-}));
-let checkpoint;
-let finish = obstacles.at(-1).x + 620;
-const asset = path => {
-  const image = new Image();
-  image.src = path;
-  return image;
+
+const levels={
+ A0:{name:'Rừng Hạt Dẻ',count:30,checkpoints:[15],floor:667,words:WORD_RUSH_A0,reward:'hạt dẻ vàng'},
+ A1:{name:'Phố Chợ Cuối Tuần',count:40,checkpoints:[12,26],floor:734,words:WORD_RUSH_A1,reward:'bánh croissant vàng'}
 };
-const backgrounds = widths.map((_,i) => asset('A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
-const map = [];
-let mapWidth = 0;
-function addScenery(scene, mirror=false){
-  map.push({scene,mirror,left:mapWidth,width:widths[scene]});
-  mapWidth+=widths[scene];
+let level='A0', count=30, floor=667, duration=22, questions=[];
+let backgrounds,map,mapWidth,obstacles,checkpoints,finish,props,hamster,reward;
+const assetCache=new Map();
+function asset(path){
+ if(!assetCache.has(path)){const img=new Image();img.src=path;assetCache.set(path,img);}
+ return assetCache.get(path);
 }
-[0,1,2,3].forEach(scene=>addScenery(scene));
-while(mapWidth+widths[4]+widths[5]<finish+700){
-  addScenery(3,true);addScenery(2,true);
-  addScenery(2);addScenery(3);
+function configureLevel(key){
+ level=key;
+ ({count,floor}=levels[key]);
+ const city=key==='A1';
+ const widths=city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
+ backgrounds=widths.map((_,i)=>asset(city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
+ map=[];mapWidth=0;
+ function tile(scene,mirror=false){map.push({scene,mirror,left:mapWidth,width:widths[scene]});mapWidth+=widths[scene];}
+ if(city){
+   obstacles=[];
+   for(const [scene,w] of widths.entries()){
+     const left=mapWidth,n=scene<2?6:7;
+     tile(scene);tile(scene,true);tile(scene);
+     for(let i=0;i<n;i++)obstacles.push({x:left+620+i*(w*3-1100)/(n-1),type:(scene+i)%3});
+   }
+   finish=mapWidth-220;
+   props=Array.from({length:5},(_,i)=>asset('a1/prop-0'+(i+1)+'.png'));
+ }else{
+   obstacles=Array.from({length:count},(_,i)=>({x:1050+i*1050+(i>=15?500:0),type:[0,1,2,0,2,1][i%6]}));
+   [0,1,2,3].forEach(i=>tile(i));
+   while(mapWidth+widths[4]+widths[5]<obstacles.at(-1).x+1320){tile(3,true);tile(2,true);tile(2);tile(3);}
+   tile(4);tile(5);
+   finish=Math.max(obstacles.at(-1).x+620,mapWidth-460);
+   const extra=finish-obstacles.at(-1).x-620;
+   obstacles.forEach((o,i)=>{o.x+=extra*i/(count-1);});
+   props=['Obstacle_Log','Obstacle_Puddle','Obstacle_Low_Stump','Rest_Water_Tap'].map(n=>asset('A0_Components/A0_'+n+'.png'));
+ }
+ hamster=asset(city?'a1/hamster.png':'Golden Hamster Animation Sprite Sheet.png');
+ reward=asset(city?'a1/croissant.png':'Golden Chestnut in a Sage Burr.png');
+ checkpoints=new Map(levels[key].checkpoints.map(i=>[i,obstacles[i-1].x+(city?370:470)]));
 }
-addScenery(4);addScenery(5);
-finish = Math.max(finish,mapWidth - 460);
-const extraTrack = Math.max(0,finish - obstacles.at(-1).x - 620);
-obstacles.forEach((obstacle,i)=>{obstacle.x+=extraTrack*i/(count-1);});
-checkpoint = obstacles[halfway-1].x + 470;
-const props = ['Obstacle_Log','Obstacle_Puddle','Obstacle_Low_Stump','Rest_Water_Tap'].map(name => asset('A0_Components/A0_'+name+'.png'));
-const hamster = asset('Golden Hamster Animation Sprite Sheet.png');
-const reward = asset('Golden Chestnut in a Sage Burr.png');
 let state = 'home', beforePause, dialogMode, index = 0, x = 120;
 let seconds = duration, last = 0, elapsed = 0, jumpTime = 0, yJump = 0;
 let answer, raf = 0;
 const spriteBottom = [255,567,891,1210];
 const spriteTop = [0,314,627,941];
 const ready = image => image.complete && image.naturalWidth > 0;
-function pick(arr, rnd){return arr[Math.floor(rnd()*arr.length)];}
-function sample(arr, n, rnd){
-  const pool = arr.slice(); const out=[];
-  while(out.length<n && pool.length){
-    const i = Math.floor(rnd()*pool.length);
-    out.push(pool.splice(i,1)[0]);
-  }
-  return out;
+
+function normalizeAns(s){return s.trim().toLowerCase().normalize('NFKC').replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ')}
+const posOf=o=>(o.pos||'').split(/[., /]/)[0];
+const alternates=[
+ ['sock','socks'],['motorbike','motorbikes','motorcycle','motorcycles'],['bicycle','bicycles','bike','bikes'],
+ ['movie','film'],['store','shop'],['pants','trousers'],['sneakers','trainers'],['color','colour'],
+ ['favorite','favourite'],['gray','grey'],['center','centre'],['neighbor','neighbour'],['neighborhood','neighbourhood'],
+ ['sofa','couch'],['flat','apartment'],['elevator','lift'],['trash','rubbish','garbage'],
+ ['airplane','aeroplane'],['mum','mom'],['sales assistant','shop assistant'],
+ ['shoe','shoes'],['boot','boots'],['egg','eggs'],['man','men'],['woman','women'],
+ ['child','children'],['foot','feet'],['tooth','teeth'],['mouse','mice'],
+ ['theater','theatre'],['movie theater','cinema'],['pharmacy','drugstore','chemist'],
+ ['fridge','refrigerator'],['tv','television'],['program','programme'],['vacation','holiday'],
+ ['cellphone','cell phone','mobile phone'],['sweater','jumper'],['cookie','biscuit'],
+ ['truck','lorry'],['return ticket','round-trip ticket','round trip ticket']
+];
+const aliases=new Map(alternates.flatMap(g=>g.map(w=>[w,g])));
+const glossIndex=new Map();
+for(const w of [...WORD_RUSH_A0,...WORD_RUSH_A1]){
+ if(!w.w||!w.vi)continue;
+ const key=posOf(w)+'|'+normalizeAns(w.vi);
+ if(!glossIndex.has(key))glossIndex.set(key,[]);
+ glossIndex.get(key).push(w.w);
+}
+function acceptedAnswers(item){
+ const key=posOf(item)+'|'+normalizeAns(item.vi);
+ return [...new Set((glossIndex.get(key)||[item.w]).flatMap(w=>{
+   w=normalizeAns(w);
+   if((w==='bike'||w==='bikes')&&!/^xe đạp([;,/]|$)/i.test(item.vi))return [w];
+   return aliases.get(w)||[w];
+ }))];
+}
+function sameSense(a,b){
+ const keys=normalizeAns(a.vi).split(/\s*[,;/]\s*/);
+ return normalizeAns(b.vi).split(/\s*[,;/]\s*/).some(s=>keys.includes(s))
+   || acceptedAnswers(a).includes(normalizeAns(b.w));
+}
+function shuffled(items){
+ const result=[...items];
+ for(let i=result.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[result[i],result[k]]=[result[k],result[i]];}
+ return result;
+}
+function domain(t=''){
+ t=t.toLowerCase();
+ for(const [name,pattern] of [['food',/food|restaurant|drink/],['clothes',/clothes|appearance/],
+ ['places',/city|town|neighbou|transport|direction|travel|places/],['home',/home|house|furniture/],
+ ['time',/time|weekend|frequen|habit|routine/],['people',/people|family|introduc|greet/],
+ ['health',/health|body|face/]])if(pattern.test(t))return name;
+ return t;
+}
+function makeQuestion(item,pool,i){
+ const reverse=i%3===1, key=reverse?'w':'vi';
+ const choices=[];
+ for(const o of shuffled(pool)){
+  if(o===item||posOf(o)!==posOf(item)||domain(o.t)!==domain(item.t)||sameSense(item,o))continue;
+  if(choices.some(d=>sameSense(d,o)||normalizeAns(d[key])===normalizeAns(o[key])))continue;
+  choices.push(o);
+  if(choices.length===3)break;
+ }
+ if(i%4===3||choices.length<2)return {
+  kind:'type',qtag:'Nhập từ tiếng Anh',prompt:'Từ tiếng Anh nào có nghĩa “'+item.vi+'”?',
+  sub:i%2===0?'Gợi ý: '+item.w.trim()[0]+'…':'',answer:item.w,accepted:acceptedAnswers(item),time:22
+ };
+ return {kind:'mc',qtag:reverse?'Chọn từ tiếng Anh':'Chọn nghĩa đúng',
+  prompt:reverse?'Từ nào có nghĩa “'+item.vi+'”?':'“'+item.w+'” nghĩa là gì?',
+  sub:'',answer:item[key],accepted:[normalizeAns(item[key])],options:shuffled([item[key],...choices.map(o=>o[key])]),time:18};
+}
+function buildQuestions(key=level){
+ const pool=[...new Map(levels[key].words.filter(o=>o.w?.trim()&&o.vi?.trim()).map(o=>[normalizeAns(o.w),o])).values()];
+ const seen=new Set(), result=[];
+ for(const item of shuffled(pool)){
+  const group=acceptedAnswers(item);
+  if(group.some(w=>seen.has(w)))continue;
+  group.forEach(w=>seen.add(w));
+  result.push(makeQuestion(item,pool,result.length));
+  if(result.length===levels[key].count)break;
+ }
+ return result;
 }
 
-function maskToken(tok){
-  const letters = tok.replace(/[^A-Za-zÀ-ỹ]/g,"");
-  if(letters.length<=2) return tok;
-  // giữ ký tự không phải chữ cái (dấu nháy đơn...) ở nguyên vị trí
-  const chars = tok.split("");
-  let letterIdx=-1;
-  const letterPositions=[];
-  chars.forEach((c,i)=>{ if(/[A-Za-zÀ-ỹ]/.test(c)) letterPositions.push(i); });
-  letterPositions.forEach((pos,idx)=>{
-    if(idx!==0 && idx!==letterPositions.length-1) chars[pos]="_";
-  });
-  return chars.join("");
-}
-function maskWord(w){ return w.split(" ").map(maskToken).join(" "); }
-function anagram(w, rnd){
-  const letters = w.replace(/\s+/g,"").split("");
-  let tries=0, out;
-  do{
-    out = shuffledArrLocal(letters, rnd).join("");
-    tries++;
-  }while(out.toLowerCase()===letters.join("").toLowerCase() && tries<6);
-  return out.toUpperCase().split("").join(" ");
-}
-function shuffledArrLocal(arr, rnd){
-  const a=arr.slice();
-  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-  return a;
-}
-function normalizeAns(s){
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
-    .replace(/['’.]/g,"").replace(/\s+/g," ").trim();
-}
-
-/* =================== SINH CÂU HỎI THEO ĐỘ KHÓ =================== */
-// Trả về {kind, prompt, sub, options?, correctIndex?, correctText?, meta}
-function genQuestion(levelKey, item, pool, difficultyTier, rnd){
-  const others = pool.filter(w=>w.w!==item.w);
-
-  function meaningMC(){
-    const distractors = sample(others.filter(o=>o.vi!==item.vi), 3, rnd);
-    const opts = shuffledArrLocal([item, ...distractors], rnd);
-    return {
-      kind:"mc",
-      qtag:"Chọn nghĩa đúng",
-      prompt:`“${item.w}” nghĩa là gì?`,
-      sub: item.ipa ? `IPA: ${item.ipa}` : "",
-      options: opts.map(o=>o.vi),
-      correctIndex: opts.findIndex(o=>o.w===item.w),
-    };
-  }
-  function ipaToWord(){
-    if(!item.ipa) return meaningMC();
-    const sameLenish = others.filter(o=>o.pos===item.pos);
-    const base = sameLenish.length>=3? sameLenish : others;
-    const distractors = sample(base.filter(o=>o.w!==item.w),3,rnd);
-    const opts = shuffledArrLocal([item, ...distractors], rnd);
-    return {
-      kind:"mc",
-      qtag:"Nghe phiên âm, chọn từ",
-      prompt:`Từ nào có phiên âm ${item.ipa||"(không rõ)"} ?`,
-      sub:`Gợi ý nghĩa: ${item.vi}`,
-      options: opts.map(o=>o.w),
-      correctIndex: opts.findIndex(o=>o.w===item.w),
-    };
-  }
-  function fillBlank(){
-    return {
-      kind:"type",
-      qtag:"Điền chữ còn thiếu",
-      prompt:`Từ có nghĩa “${item.vi}”, gợi ý chính tả:`,
-      sub:`${maskWord(item.w)}  (${item.pos||""})`,
-      correctText:item.w,
-    };
-  }
-  function anagramQ(){
-    const hasSpace = item.w.includes(" ");
-    if(hasSpace || item.w.length < 3) return fillBlank();
-    return {
-      kind:"type",
-      qtag:"Giải mã chữ xáo trộn",
-      prompt:`Sắp xếp lại các chữ cái sau thành 1 từ đúng nghĩa “${item.vi}”:`,
-      sub: anagram(item.w, rnd),
-      correctText:item.w,
-    };
-  }
-  function oddOneOut(){
-    const otherTopic = pick([...new Set(others.filter(o=>o.t!==item.t).map(o=>o.t))],rnd);
-    const sameTopic = others.filter(o=>o.t===otherTopic);
-    const diffTopic = sameTopic;
-    if(sameTopic.length<3 || diffTopic.length<1) return meaningMC();
-    const group = sample(sameTopic,3,rnd);
-    const odd = item; // item là từ "lạc loài" vì khác chủ đề với 3 từ kia
-    const opts = shuffledArrLocal([odd,...group], rnd);
-    return {
-      kind:"mc",
-      qtag:"Tìm từ lạc loài",
-      prompt:"4 từ dưới đây, từ nào không cùng nhóm chủ đề với 3 từ còn lại?",
-      sub: opts.map(o=>o.w).join("  •  "),
-      options: opts.map(o=>`${o.w} (${o.vi})`),
-      correctIndex: opts.findIndex(o=>o.w===odd.w),
-      hideDefaultRender:true,
-    };
-  }
-  function trueFalseTrap(){
-    const isTrue = rnd()<0.5;
-    const fakeMeaning = pick(others.filter(o=>normalizeAns(o.vi)!==normalizeAns(item.vi)),rnd).vi;
-    const shownMeaning = isTrue? item.vi : fakeMeaning;
-    return {
-      kind:"tf",
-      qtag:"Bẫy nghĩa — Đúng hay Sai?",
-      prompt:`“${item.w}” có nghĩa là “${shownMeaning}”.`,
-      sub:"Chọn Đúng hoặc Sai",
-      correctBool:isTrue,
-      revealText: isTrue? null : `Nghĩa đúng của “${item.w}” là “${item.vi}”.`,
-    };
-  }
-  function viToEnTyped(){
-    return {
-      kind:"type",
-      qtag:"Dịch ngược — không gợi ý chữ cái",
-      prompt:`Từ tiếng Anh nào có nghĩa là “${item.vi}”?`,
-      sub:`(${item.pos||""})`,
-      correctText:item.w,
-      hardType:true,
-    };
-  }
-  function closeDistractorsMC(){
-    const samePos = others.filter(o=>o.pos===item.pos && o.t===item.t);
-    const base = samePos.length>=3? samePos : others.filter(o=>o.pos===item.pos);
-    const pickBase = base.length>=3? base: others;
-    const distractors = sample(pickBase.filter(o=>o.vi!==item.vi),3,rnd);
-    const opts = shuffledArrLocal([item,...distractors],rnd);
-    return {
-      kind:"mc",
-      qtag:"Bẫy nghĩa gần giống",
-      prompt:`“${item.w}” (${item.pos||""}) — nghĩa chính xác nhất?`,
-      sub:item.ipa||"",
-      options:opts.map(o=>o.vi),
-      correctIndex:opts.findIndex(o=>o.w===item.w),
-    };
-  }
-
-  const bank = {
-    1:[meaningMC, ipaToWord],
-    2:[fillBlank, ipaToWord],
-    3:[anagramQ, oddOneOut],
-    4:[trueFalseTrap, viToEnTyped],
-    5:[closeDistractorsMC, viToEnTyped, anagramQ],
-  };
-  const fns = bank[difficultyTier] || bank[1];
-  return pick(fns, rnd)();
-}
-
-function tierForPosition(i, count){
-  const p = i/count;
-  if(p<=0.2) return 1;
-  if(p<=0.4) return 2;
-  if(p<=0.6) return 3;
-  if(p<=0.8) return 4;
-  return 5;
-}
-function timeForTier(tier, isBoss){
-  const base = {1:22,2:19,3:17,4:14,5:12}[tier];
-  return isBoss? base-2 : base;
-}
-
-
-
-function readSave(){
-  try {
-    const saved = JSON.parse(localStorage.getItem(saveKey));
-    if(saved && [0, halfway, count].includes(saved.progress) &&
-       Array.isArray(saved.questions) && saved.questions.length === count &&
-       saved.questions.every(q=>q && typeof q.prompt==='string' && typeof q.answer==='string' && Number.isFinite(q.time)
-         && (q.kind==='type' || (Array.isArray(q.options) && q.options.includes(q.answer))))) return saved;
-  } catch {}
-  return null;
+function readSave(key=level){
+ try{return JSON.parse(localStorage.getItem('word-rush-'+key.toLowerCase()+'-v3'));}catch{return null;}
 }
 function save(progress){
-  try { localStorage.setItem(saveKey,JSON.stringify({progress,questions})); } catch {}
+ try{localStorage.setItem('word-rush-'+level.toLowerCase()+'-v3',JSON.stringify({progress,questions}));}catch{}
 }
 function updateHome(){
-  const progress=readSave()?.progress;
-  $('saved').textContent = progress===halfway ? 'Đã lưu tại vòi nước · chặng 2/2' :
-    progress===count ? 'Đã hoàn thành A0 · có thể chơi lại' : '';
+ $('saved').textContent=Object.keys(levels).map(key=>{
+   const progress=readSave(key)?.progress;
+   return levels[key].checkpoints.includes(progress)?key+' · Đã lưu sau câu '+progress:'';
+ }).filter(Boolean).join('  |  ');
 }
 function setProgress(){
   $('progress').textContent = index+' / '+count+' chướng ngại';
@@ -251,17 +152,6 @@ function setClock(){
   $('remaining').textContent = value+' giây';
 }
 
-function buildQuestions(){
-  const unique = [...new Map(WORD_RUSH_A0.filter(item=>item.w && item.vi && item.t).map(item=>[normalizeAns(item.w),item])).values()];
-  return shuffledArrLocal(unique,Math.random).slice(0,count).map((item,i)=>{
-    const tier=tierForPosition(i+1,count);
-    const pool=[item,...unique.filter(other=>other!==item && normalizeAns(other.vi)!==normalizeAns(item.vi))];
-    const q=genQuestion('A0',item,pool,tier,Math.random);
-    const options=q.kind==='tf'?['Đúng','Sai']:q.options;
-    const answer=q.kind==='type'?q.correctText:q.kind==='tf'?(q.correctBool?'Đúng':'Sai'):options[q.correctIndex];
-    return {...q,options:options&&[...new Map(options.map(label=>[normalizeAns(label),label===answer?answer:label])).values()],answer,time:timeForTier(tier,false)};
-  });
-}
 function ask(){
   state = 'question';
   const q = questions[index];
@@ -296,7 +186,7 @@ function ask(){
 }
 function choose(label){
   if(state!=='question') return;
-  if(label===null || normalizeAns(label)!==normalizeAns(answer)){
+  if(label===null || !questions[index].accepted.includes(normalizeAns(label))){
     state='retry';
     $('feedback').textContent = (label===null?'Hết giờ. ':'Chưa đúng. ')+'Đáp án là “'+answer+'”.';
     for(const control of $('choices').querySelectorAll('button,input')) control.disabled=true;
@@ -315,7 +205,7 @@ function choose(label){
   jumpSound.currentTime=0;
   playAudio(jumpSound);
 }
-function openPrompt(mode, title, confirm, cancel='Trang chủ'){
+function openPrompt(mode, title, confirm, cancel='Chọn trình độ'){
   dialogMode=mode;
   $('prompt-title').textContent=title;
   $('confirm').textContent=confirm;
@@ -341,35 +231,37 @@ function goHome(){
   $('play').hidden=true;
   $('home').hidden=false;
   updateHome();
-  $('start').focus();
+  $(level==='A1'?'start-a1':'start').focus();
 }
 $('pause').onclick=pause;
 $('confirm').onclick=()=>{
-  if(dialogMode==='next'){
-    $('prompt-title').textContent='Ải A1 đang chuẩn bị. Bạn có thể chơi lại Rừng Hạt Dẻ.';
-    $('confirm').textContent='Chơi lại A0';
-    dialogMode='replay';
-    return;
-  }
+  if(dialogMode==='next'){$('prompt').close();start('A1');return;}
   $('prompt').close();
-  if(dialogMode==='replay'){start(true);return;}
+  if(dialogMode==='replay'){start(level,true);return;}
   state=dialogMode==='pause'?beforePause:'run';
 };
 $('cancel').onclick=goHome;
+$('wr-level-back').onclick=goHome;
 $('prompt').addEventListener('cancel',event=>{
   event.preventDefault();
   if(dialogMode==='pause' || dialogMode==='checkpoint') $('confirm').click();
   else goHome();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
-function start(replay=false){
-  enableEffectsGain();
-  const saved = replay ? null : readSave();
-  const resume = saved?.progress === halfway;
-  questions = resume ? saved.questions : buildQuestions();
-  index = resume ? halfway : 0;
-  save(index);
-  x=index===halfway ? checkpoint : 120;
+
+function start(key='A0',replay=false){
+ enableEffectsGain();
+ configureLevel(key);
+ const saved=replay?null:readSave();
+ let resume=checkpoints.has(saved?.progress)?saved.progress:0;
+ if(!replay&&!saved&&key==='A0'){try{if(JSON.parse(localStorage.getItem('word-rush-a0-v2'))?.progress===15)resume=15;}catch{}}
+ const valid=resume&&saved?.questions?.length===count&&saved.questions.every(q=>Array.isArray(q.accepted));
+ questions=valid?saved.questions:buildQuestions();
+ index=resume;
+ save(index);
+ x=checkpoints.get(index)??120;
+ $('wr-map-title').textContent=levels[key].name;
+ canvas.setAttribute('aria-label','Hamster chạy qua '+levels[key].name);
   yJump=0;
   elapsed=0;
   last=0;
@@ -384,10 +276,10 @@ function start(replay=false){
   cancelAnimationFrame(raf);
   raf=requestAnimationFrame(frame);
 }
-$('start').onclick=()=>{
-  start();
-  document.documentElement.requestFullscreen?.()?.catch(()=>{});
-};
+
+for(const [id,key] of [['start','A0'],['start-a1','A1']]){
+ $(id).onclick=()=>{start(key);document.documentElement.requestFullscreen?.()?.catch(()=>{});};
+}
 function draw(){
   const w=canvas.clientWidth, h=canvas.clientHeight;
   const dpr=Math.min(2,devicePixelRatio||1);
@@ -417,14 +309,15 @@ function draw(){
     ctx.drawImage(image,at-width/2,floor-height,width,height);
   }
   obstacles.forEach(o=>drawProp(props[o.type],o.x,[145,156,115][o.type]));
-  drawProp(props[3],checkpoint,134);
-  drawProp(reward,finish+65,96);
+  if(level==='A0') drawProp(props[3],checkpoints.get(15),134);
+  else {drawProp(props[3],checkpoints.get(12),190);drawProp(props[4],finish-360,195);}
+  drawProp(reward,finish+(level==='A1'?20:65),level==='A1'?270:96);
   if(ready(hamster)){
     const pose=state==='paused'?beforePause:state;
     const row=pose==='jump'?2:pose==='done'?3:['run','finishRun'].includes(pose)?1:0;
     const cell=Math.floor(elapsed*(row===1?11:6))%4;
     const sx=Math.round(cell*313.5), sw=Math.round((cell+1)*313.5)-sx;
-    const sh=spriteBottom[row]-spriteTop[row];
+    const sh=(level==='A1'?[258,580,890,1204][row]:spriteBottom[row])-spriteTop[row];
     const size=0.64;
     const spriteScale = hamster.naturalWidth / 1254;
     ctx.drawImage(hamster,sx*spriteScale,spriteTop[row]*spriteScale,sw*spriteScale,sh*spriteScale,x-sw*size/2,floor-sh*size-yJump,sw*size,sh*size);
@@ -451,11 +344,13 @@ function frame(now){
       index++;
       yJump=0;
       setProgress();
-      if(index===halfway){
-        save(halfway);
+      if(checkpoints.has(index)){
+        save(index);
         state='checkpoint';
-        x=checkpoint;
-        openPrompt('checkpoint','Hamster đã tới vòi nước. Chạy tiếp chặng 2 nhé?','Chạy tiếp');
+        x=checkpoints.get(index);
+        const title=level==='A0'?'Hamster đã tới vòi nước. Chạy tiếp chặng 2 nhé?':
+            index===12?'Hamster tới cổng chợ. Chạy tiếp chặng 2 nhé?':'Hamster tới quảng trường. Chạy tiếp chặng 3 nhé?';
+        openPrompt('checkpoint',title,'Chạy tiếp');
       }else state=index===count?'finishRun':'run';
     }
   }else if(state==='finishRun'){
@@ -463,8 +358,9 @@ function frame(now){
     if(x===finish){
       state='done';
       save(count);
-      $('status').textContent='Đã vượt 30 chướng ngại và nhận hạt dẻ vàng.';
-      openPrompt('next','Đã qua ải A0! Sang ải A1 luôn không?','Sang ải A1');
+      $('status').textContent='Đã vượt '+count+' chướng ngại và nhận '+levels[level].reward+'.';
+      if(level==='A0')openPrompt('next','Đã qua ải A0! Sang ải A1 luôn không?','Sang ải A1');
+      else openPrompt('replay','Đã qua ải A1 và nhận bánh croissant vàng!','Chơi lại A1');
     }
   }
   syncGameAudio();
@@ -483,7 +379,7 @@ function rotateLevelCards(direction){
 }
 $('wr-prev').onclick = () => rotateLevelCards(1);
 $('wr-next').onclick = () => rotateLevelCards(-1);
-for(const card of fanCards.filter(card => card.id !== 'start')){
+for(const card of fanCards.filter(card => card.classList.contains('wr-level-locked'))){
   card.onclick = () => rotateLevelCards(-Number(card.dataset.fanSlot));
 }
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
