@@ -19,7 +19,7 @@ function configureLevel(key){
  ({count,floor}=levels[key]);
  const city=key==='A1', island=key==='A2';
  const widths=island?[1580,1488,1488,1580]:city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
- backgrounds=widths.map((_,i)=>asset(island?'a2/scene-0'+(i+1)+'.jpg':city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.png'));
+ backgrounds=widths.map((_,i)=>asset(island?'a2/scene-0'+(i+1)+'.jpg':city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
  map=[];mapWidth=0;
  function tile(scene,mirror=false){map.push({scene,mirror,left:mapWidth,width:widths[scene]});mapWidth+=widths[scene];}
  if(island){
@@ -33,7 +33,6 @@ function configureLevel(key){
    }
    finish=mapWidth-420;
    props=Array.from({length:6},(_,i)=>asset('a2/prop-0'+(i+1)+'.png'));
-   props.push(asset('a2/tap.png'));
  }else if(city){
    obstacles=[];
    for(const [scene,w] of widths.entries()){
@@ -59,7 +58,8 @@ function configureLevel(key){
 }
 let state = 'home', beforePause, dialogMode, index = 0, x = 120;
 let seconds = duration, last = 0, elapsed = 0, jumpTime = 0, yJump = 0;
-let answer, raf = 0, waterTime = 0;
+let answer, raf = 0, waterTime = 0, restTime = 0, sips = 0;
+const restDuration=3;
 const spriteBottom = [255,567,891,1210];
 const spriteTop = [0,314,627,941];
 const ready = image => image.complete && image.naturalWidth > 0;
@@ -242,7 +242,7 @@ function openPrompt(mode, title, confirm, cancel='Chọn trình độ'){
   $('confirm').focus();
 }
 function pause(){
-  if(!['run','question','retry','jump','finishRun'].includes(state)) return;
+  if(!['run','question','retry','jump','finishRun','restApproach','checkpoint'].includes(state)) return;
   beforePause=state;
   state='paused';
   syncGameAudio();
@@ -271,7 +271,7 @@ $('cancel').onclick=goHome;
 $('wr-level-back').onclick=goHome;
 $('prompt').addEventListener('cancel',event=>{
   event.preventDefault();
-  if(dialogMode==='pause' || dialogMode==='checkpoint') $('confirm').click();
+  if(dialogMode==='pause') $('confirm').click();
   else goHome();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
@@ -336,11 +336,13 @@ function draw(){
     ctx.drawImage(image,at-width/2,floor-height,width,height);
   }
   obstacles.forEach(o=>drawProp(props[o.type],o.x,[145,156,115,150,142,105][o.type]));
-  if(level==='A0') drawProp(props[3],checkpoints.get(15),134);
-  else if(level==='A2'){
-    for(const at of checkpoints.values()){
-      drawProp(props[6],at,160);
-      if(!ready(props[6])||at+160<camera||at-160>camera+worldWidth) continue;
+  if(level==='A1') {drawProp(props[3],checkpoints.get(12)+320,190);drawProp(props[4],finish-360,195);}
+  {
+    const tap=asset('a2/tap.png');
+    for(const stop of checkpoints.values()){
+      const at=stop+93;
+      drawProp(tap,at,160);
+      if(!ready(tap)||at+160<camera||at-160>camera+worldWidth) continue;
       const phase=(waterTime*1.7)%1;
       ctx.fillStyle='rgba(93,221,244,'+(1-phase*.65)+')';
       ctx.beginPath();
@@ -348,24 +350,25 @@ function draw(){
       ctx.fill();
     }
   }
-  else {drawProp(props[3],checkpoints.get(12),190);drawProp(props[4],finish-360,195);}
   if(level==='A2') drawProp(reward,finish-25,350);
   else drawProp(reward,finish+(level==='A1'?20:65),level==='A1'?270:96);
   if(ready(hamster)){
     const pose=state==='paused'?beforePause:state;
-    const row=pose==='jump'?2:pose==='done'?3:['run','finishRun'].includes(pose)?1:0;
-    const cell=Math.floor(elapsed*(row===1?11:6))%4;
+    const row=pose==='jump'?2:pose==='done'?3:['run','restApproach','finishRun'].includes(pose)?1:0;
+    const drinking=pose==='checkpoint';
+    const bob=drinking?9*Math.sin(Math.PI*(restTime%1))**2:0;
+    const cell=drinking?0:Math.floor(elapsed*(row===1?11:6))%4;
     if(level==='A2'){
       const sw=hamster.naturalWidth/4, sh=hamster.naturalHeight/4;
       const top=[38,38,24,13][row], height=[94,96,112,120][row];
-      ctx.drawImage(hamster,cell*sw,row*sh+top,sw,height,x-89,floor-height*1.13-yJump,178,height*1.13);
+      ctx.drawImage(hamster,cell*sw,row*sh+top,sw,height,x-89,floor-height*1.13-yJump+bob,178,height*1.13-bob);
       return;
     }
     const sx=Math.round(cell*313.5), sw=Math.round((cell+1)*313.5)-sx;
     const sh=(level==='A1'?[258,580,890,1204][row]:spriteBottom[row])-spriteTop[row];
     const size=0.64;
     const spriteScale = hamster.naturalWidth / 1254;
-    ctx.drawImage(hamster,sx*spriteScale,spriteTop[row]*spriteScale,sw*spriteScale,sh*spriteScale,x-sw*size/2,floor-sh*size-yJump,sw*size,sh*size);
+    ctx.drawImage(hamster,sx*spriteScale,spriteTop[row]*spriteScale,sw*spriteScale,sh*spriteScale,x-sw*size/2,floor-sh*size-yJump+bob,sw*size,sh*size-bob);
   }
 }
 function frame(now){
@@ -377,6 +380,25 @@ function frame(now){
     const stop=obstacles[index].x-186;
     x=Math.min(stop,x+(level==='A2'?390:230)*dt);
     if(x>=stop) ask();
+  }else if(state==='restApproach'){
+    const stop=checkpoints.get(index);
+    x=Math.min(stop,x+330*dt);
+    if(x>=stop){
+      restTime=0;
+      sips=0;
+      $('status').textContent='Hamster đang uống nước…';
+      state='checkpoint';
+    }
+  }else if(state==='checkpoint'){
+    restTime+=dt;
+    if(restTime>=sips && sips<3){
+      playWaterSip();
+      sips++;
+    }
+    if(restTime>=restDuration){
+      $('status').textContent='';
+      state='run';
+    }
   }else if(state==='question'){
     seconds=Math.max(0,seconds-dt);
     setClock();
@@ -392,12 +414,7 @@ function frame(now){
       setProgress();
       if(checkpoints.has(index)){
         save(index);
-        state='checkpoint';
-        x=checkpoints.get(index);
-        const title=level==='A0'?'Hamster đã tới vòi nước. Chạy tiếp chặng 2 nhé?':
-            level==='A2'?'Hamster đã tới vòi nước. Chạy tiếp chặng '+(levels.A2.checkpoints.indexOf(index)+2)+' nhé?':
-            index===12?'Hamster tới cổng chợ. Chạy tiếp chặng 2 nhé?':'Hamster tới quảng trường. Chạy tiếp chặng 3 nhé?';
-        openPrompt('checkpoint',title,'Chạy tiếp');
+        state='restApproach';
       }else state=index===count?'finishRun':'run';
     }
   }else if(state==='finishRun'){
@@ -446,21 +463,40 @@ function makeAudio(name,volume,loop=false){
 const music = makeAudio('background-music.mp3',.05,true);
 const runningSound = makeAudio('run.wav',1,true);
 const jumpSound = makeAudio('jump.wav',1);
-let effectsContext;
+let effectsContext, effectsGain;
 function enableEffectsGain(){
   if(!effectsContext){
     const AudioEngine = window.AudioContext || window.webkitAudioContext;
     if(!AudioEngine) return;
     effectsContext = new AudioEngine();
-    const gain = effectsContext.createGain();
-    gain.gain.value = 3;
-    gain.connect(effectsContext.destination);
+    effectsGain = effectsContext.createGain();
+    effectsGain.gain.value = 3;
+    effectsGain.connect(effectsContext.destination);
     for(const effect of [runningSound,jumpSound]){
-      effectsContext.createMediaElementSource(effect).connect(gain);
+      effectsContext.createMediaElementSource(effect).connect(effectsGain);
     }
   }
   if(effectsContext.state === 'suspended') effectsContext.resume().catch(()=>{});
 }
+function playWaterSip(){
+  if(!effectsContext || effectsContext.state!=='running') return;
+  const now=effectsContext.currentTime;
+  for(const [delay,from,to,volume] of [[0,420,170,.065],[.09,610,240,.037],[.17,315,130,.045]]){
+    const start=now+delay;
+    const tone=effectsContext.createOscillator();
+    const envelope=effectsContext.createGain();
+    tone.type='sine';
+    tone.frequency.setValueAtTime(from,start);
+    tone.frequency.exponentialRampToValueAtTime(to,start+.105);
+    envelope.gain.setValueAtTime(.001,start);
+    envelope.gain.linearRampToValueAtTime(volume,start+.022);
+    envelope.gain.exponentialRampToValueAtTime(.001,start+.12);
+    tone.connect(envelope).connect(effectsGain);
+    tone.start(start);
+    tone.stop(start+.13);
+  }
+}
+
 let musicMuted = false;
 try { musicMuted = localStorage.getItem(musicKey)==='true'; } catch {}
 let musicActive = false, runningActive = false;
@@ -468,7 +504,7 @@ function playAudio(audio){ audio.play().catch(()=>{}); }
 function syncGameAudio(){
   const visible = !document.hidden;
   const shouldPlayMusic = visible && !musicMuted && !['home','paused','done'].includes(state);
-  const shouldRun = visible && (state==='run' || state==='finishRun');
+  const shouldRun = visible && ['run','restApproach','finishRun'].includes(state);
   if(shouldPlayMusic!==musicActive){
     musicActive=shouldPlayMusic;
     if(musicActive) playAudio(music);
