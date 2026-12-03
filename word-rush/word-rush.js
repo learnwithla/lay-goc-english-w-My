@@ -363,6 +363,7 @@ $('prompt').addEventListener('cancel',event=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
 function start(replay=false){
+  enableEffectsGain();
   const saved = replay ? null : readSave();
   const resume = saved?.progress === halfway;
   questions = resume ? saved.questions : buildQuestions();
@@ -498,9 +499,24 @@ function makeAudio(name,volume,loop=false){
   audio.loop = loop;
   return audio;
 }
-const music = makeAudio('background-music.mp3',.35,true);
-const runningSound = makeAudio('run.wav',.42,true);
-const jumpSound = makeAudio('jump.wav',.55);
+const music = makeAudio('background-music.mp3',.10,true);
+const runningSound = makeAudio('run.wav',1,true);
+const jumpSound = makeAudio('jump.wav',1);
+let effectsContext;
+function enableEffectsGain(){
+  if(!effectsContext){
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if(!AudioEngine) return;
+    effectsContext = new AudioEngine();
+    const gain = effectsContext.createGain();
+    gain.gain.value = 3;
+    gain.connect(effectsContext.destination);
+    for(const effect of [runningSound,jumpSound]){
+      effectsContext.createMediaElementSource(effect).connect(gain);
+    }
+  }
+  if(effectsContext.state === 'suspended') effectsContext.resume().catch(()=>{});
+}
 let musicMuted = false;
 try { musicMuted = localStorage.getItem(musicKey)==='true'; } catch {}
 let musicActive = false, runningActive = false;
