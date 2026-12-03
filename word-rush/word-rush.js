@@ -139,13 +139,15 @@ function makeQuestion(item,pool,i){
 }
 function buildQuestions(key=level){
  if(key==='A2'){
-  return WORD_RUSH_A2.map(([word,meaning,sentence])=>({
+  const bank=WORD_RUSH_A2.map(([word,meaning,sentence])=>({
    kind:'type', qtag:'Điền từ hoặc cụm từ còn thiếu',
    prompt:sentence, sub:'Nghĩa của phần cần điền: '+meaning,
    answer:word,
    accepted:[word,...(word==='harbour'?['harbor']:word==='flashlight'?['torch']:[])],
    time:25
   }));
+  const boundaries=[0,...levels[key].checkpoints,levels[key].count];
+  return boundaries.slice(1).flatMap((end,i)=>shuffled(bank.slice(boundaries[i],end)));
  }
  const pool=[...new Map(levels[key].words.filter(o=>o.w?.trim()&&o.vi?.trim()).map(o=>[normalizeAns(o.w),o])).values()];
  const seen=new Set(), result=[];
