@@ -1,18 +1,19 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), ctx = canvas.getContext('2d');
-const saveKey = 'word-rush-a0-v1';
-const duration = 22;
-const count = 20;
+const saveKey = 'word-rush-a0-v2';
+const count = 30;
+const halfway = count / 2;
+let duration = 22, questions = [];
 const floor = 667;
 const spacing = 1050;
 const widths = [1564,1456,1456,1456,1456,1564];
 const obstacles = Array.from({length:count}, (_,i) => ({
-  x:1050 + i*spacing + (i>=10 ? 500 : 0),
+  x:1050 + i*spacing + (i>=halfway ? 500 : 0),
   type:[0,1,2,0,2,1][i%6]
 }));
 let checkpoint;
-let finish = obstacles[19].x + 620;
+let finish = obstacles.at(-1).x + 620;
 const asset = path => {
   const image = new Image();
   image.src = path;
@@ -32,9 +33,9 @@ while(mapWidth+widths[4]+widths[5]<finish+700){
 }
 addScenery(4);addScenery(5);
 finish = Math.max(finish,mapWidth - 460);
-const extraTrack = Math.max(0,finish - obstacles[19].x - 620);
-obstacles.forEach((obstacle,i)=>{obstacle.x+=extraTrack*i/19;});
-checkpoint = obstacles[9].x + 470;
+const extraTrack = Math.max(0,finish - obstacles.at(-1).x - 620);
+obstacles.forEach((obstacle,i)=>{obstacle.x+=extraTrack*i/(count-1);});
+checkpoint = obstacles[halfway-1].x + 470;
 const props = ['Obstacle_Log','Obstacle_Puddle','Obstacle_Low_Stump','Rest_Water_Tap'].map(name => asset('A0_Components/A0_'+name+'.png'));
 const hamster = asset('Golden Hamster Animation Sprite Sheet.png');
 const reward = asset('Golden Chestnut in a Sage Burr.png');
@@ -44,25 +45,201 @@ let answer, raf = 0;
 const spriteBottom = [255,567,891,1210];
 const spriteTop = [0,314,627,941];
 const ready = image => image.complete && image.naturalWidth > 0;
-const normalize = word => word.trim().toLocaleLowerCase('vi').replace(/[.;,!?]+$/,'');
-const shuffle = items => {
-  const result = [...items];
-  for(let i=result.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [result[i],result[j]] = [result[j],result[i]];
+function pick(arr, rnd){return arr[Math.floor(rnd()*arr.length)];}
+function sample(arr, n, rnd){
+  const pool = arr.slice(); const out=[];
+  while(out.length<n && pool.length){
+    const i = Math.floor(rnd()*pool.length);
+    out.push(pool.splice(i,1)[0]);
   }
-  return result;
-};
-const topics = Map.groupBy(WORD_RUSH_A0, item => item.t);
+  return out;
+}
+
+function maskToken(tok){
+  const letters = tok.replace(/[^A-Za-zÀ-ỹ]/g,"");
+  if(letters.length<=2) return tok;
+  // giữ ký tự không phải chữ cái (dấu nháy đơn...) ở nguyên vị trí
+  const chars = tok.split("");
+  let letterIdx=-1;
+  const letterPositions=[];
+  chars.forEach((c,i)=>{ if(/[A-Za-zÀ-ỹ]/.test(c)) letterPositions.push(i); });
+  letterPositions.forEach((pos,idx)=>{
+    if(idx!==0 && idx!==letterPositions.length-1) chars[pos]="_";
+  });
+  return chars.join("");
+}
+function maskWord(w){ return w.split(" ").map(maskToken).join(" "); }
+function anagram(w, rnd){
+  const letters = w.replace(/\s+/g,"").split("");
+  let tries=0, out;
+  do{
+    out = shuffledArrLocal(letters, rnd).join("");
+    tries++;
+  }while(out.toLowerCase()===letters.join("").toLowerCase() && tries<6);
+  return out.toUpperCase().split("").join(" ");
+}
+function shuffledArrLocal(arr, rnd){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function normalizeAns(s){
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/['’.]/g,"").replace(/\s+/g," ").trim();
+}
+
+/* =================== SINH CÂU HỎI THEO ĐỘ KHÓ =================== */
+// Trả về {kind, prompt, sub, options?, correctIndex?, correctText?, meta}
+function genQuestion(levelKey, item, pool, difficultyTier, rnd){
+  const others = pool.filter(w=>w.w!==item.w);
+
+  function meaningMC(){
+    const distractors = sample(others.filter(o=>o.vi!==item.vi), 3, rnd);
+    const opts = shuffledArrLocal([item, ...distractors], rnd);
+    return {
+      kind:"mc",
+      qtag:"Chọn nghĩa đúng",
+      prompt:`“${item.w}” nghĩa là gì?`,
+      sub: item.ipa ? `IPA: ${item.ipa}` : "",
+      options: opts.map(o=>o.vi),
+      correctIndex: opts.findIndex(o=>o.w===item.w),
+    };
+  }
+  function ipaToWord(){
+    if(!item.ipa) return meaningMC();
+    const sameLenish = others.filter(o=>o.pos===item.pos);
+    const base = sameLenish.length>=3? sameLenish : others;
+    const distractors = sample(base.filter(o=>o.w!==item.w),3,rnd);
+    const opts = shuffledArrLocal([item, ...distractors], rnd);
+    return {
+      kind:"mc",
+      qtag:"Nghe phiên âm, chọn từ",
+      prompt:`Từ nào có phiên âm ${item.ipa||"(không rõ)"} ?`,
+      sub:`Gợi ý nghĩa: ${item.vi}`,
+      options: opts.map(o=>o.w),
+      correctIndex: opts.findIndex(o=>o.w===item.w),
+    };
+  }
+  function fillBlank(){
+    return {
+      kind:"type",
+      qtag:"Điền chữ còn thiếu",
+      prompt:`Từ có nghĩa “${item.vi}”, gợi ý chính tả:`,
+      sub:`${maskWord(item.w)}  (${item.pos||""})`,
+      correctText:item.w,
+    };
+  }
+  function anagramQ(){
+    const hasSpace = item.w.includes(" ");
+    if(hasSpace || item.w.length < 3) return fillBlank();
+    return {
+      kind:"type",
+      qtag:"Giải mã chữ xáo trộn",
+      prompt:`Sắp xếp lại các chữ cái sau thành 1 từ đúng nghĩa “${item.vi}”:`,
+      sub: anagram(item.w, rnd),
+      correctText:item.w,
+    };
+  }
+  function oddOneOut(){
+    const otherTopic = pick([...new Set(others.filter(o=>o.t!==item.t).map(o=>o.t))],rnd);
+    const sameTopic = others.filter(o=>o.t===otherTopic);
+    const diffTopic = sameTopic;
+    if(sameTopic.length<3 || diffTopic.length<1) return meaningMC();
+    const group = sample(sameTopic,3,rnd);
+    const odd = item; // item là từ "lạc loài" vì khác chủ đề với 3 từ kia
+    const opts = shuffledArrLocal([odd,...group], rnd);
+    return {
+      kind:"mc",
+      qtag:"Tìm từ lạc loài",
+      prompt:"4 từ dưới đây, từ nào không cùng nhóm chủ đề với 3 từ còn lại?",
+      sub: opts.map(o=>o.w).join("  •  "),
+      options: opts.map(o=>`${o.w} (${o.vi})`),
+      correctIndex: opts.findIndex(o=>o.w===odd.w),
+      hideDefaultRender:true,
+    };
+  }
+  function trueFalseTrap(){
+    const isTrue = rnd()<0.5;
+    const fakeMeaning = pick(others.filter(o=>normalizeAns(o.vi)!==normalizeAns(item.vi)),rnd).vi;
+    const shownMeaning = isTrue? item.vi : fakeMeaning;
+    return {
+      kind:"tf",
+      qtag:"Bẫy nghĩa — Đúng hay Sai?",
+      prompt:`“${item.w}” có nghĩa là “${shownMeaning}”.`,
+      sub:"Chọn Đúng hoặc Sai",
+      correctBool:isTrue,
+      revealText: isTrue? null : `Nghĩa đúng của “${item.w}” là “${item.vi}”.`,
+    };
+  }
+  function viToEnTyped(){
+    return {
+      kind:"type",
+      qtag:"Dịch ngược — không gợi ý chữ cái",
+      prompt:`Từ tiếng Anh nào có nghĩa là “${item.vi}”?`,
+      sub:`(${item.pos||""})`,
+      correctText:item.w,
+      hardType:true,
+    };
+  }
+  function closeDistractorsMC(){
+    const samePos = others.filter(o=>o.pos===item.pos && o.t===item.t);
+    const base = samePos.length>=3? samePos : others.filter(o=>o.pos===item.pos);
+    const pickBase = base.length>=3? base: others;
+    const distractors = sample(pickBase.filter(o=>o.vi!==item.vi),3,rnd);
+    const opts = shuffledArrLocal([item,...distractors],rnd);
+    return {
+      kind:"mc",
+      qtag:"Bẫy nghĩa gần giống",
+      prompt:`“${item.w}” (${item.pos||""}) — nghĩa chính xác nhất?`,
+      sub:item.ipa||"",
+      options:opts.map(o=>o.vi),
+      correctIndex:opts.findIndex(o=>o.w===item.w),
+    };
+  }
+
+  const bank = {
+    1:[meaningMC, ipaToWord],
+    2:[fillBlank, ipaToWord],
+    3:[anagramQ, oddOneOut],
+    4:[trueFalseTrap, viToEnTyped],
+    5:[closeDistractorsMC, viToEnTyped, anagramQ],
+  };
+  const fns = bank[difficultyTier] || bank[1];
+  return pick(fns, rnd)();
+}
+
+function tierForPosition(i, count){
+  const p = i/count;
+  if(p<=0.2) return 1;
+  if(p<=0.4) return 2;
+  if(p<=0.6) return 3;
+  if(p<=0.8) return 4;
+  return 5;
+}
+function timeForTier(tier, isBoss){
+  const base = {1:22,2:19,3:17,4:14,5:12}[tier];
+  return isBoss? base-2 : base;
+}
+
+
+
 function readSave(){
-  try { return localStorage.getItem(saveKey); } catch { return null; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(saveKey));
+    if(saved && [0, halfway, count].includes(saved.progress) &&
+       Array.isArray(saved.questions) && saved.questions.length === count &&
+       saved.questions.every(q=>q && typeof q.prompt==='string' && typeof q.answer==='string' && Number.isFinite(q.time)
+         && (q.kind==='type' || (Array.isArray(q.options) && q.options.includes(q.answer))))) return saved;
+  } catch {}
+  return null;
 }
 function save(progress){
-  try { localStorage.setItem(saveKey,progress); } catch {}
+  try { localStorage.setItem(saveKey,JSON.stringify({progress,questions})); } catch {}
 }
 function updateHome(){
-  $('saved').textContent = readSave()==='10' ? 'Đã lưu tại vòi nước · chặng 2/2' :
-    readSave()==='20' ? 'Đã hoàn thành A0 · có thể chơi lại' : '';
+  const progress=readSave()?.progress;
+  $('saved').textContent = progress===halfway ? 'Đã lưu tại vòi nước · chặng 2/2' :
+    progress===count ? 'Đã hoàn thành A0 · có thể chơi lại' : '';
 }
 function setProgress(){
   $('progress').textContent = index+' / '+count+' chướng ngại';
@@ -73,48 +250,56 @@ function setClock(){
   $('clock').setAttribute('aria-valuenow',value);
   $('remaining').textContent = value+' giây';
 }
-function makeQuestion(position){
-  const pool = [...topics.values()][position%topics.size];
-  const item = pool[(Math.floor(position/topics.size)*7 + position%topics.size)%pool.length];
-  const reverse = position>=10 && position%2===1;
-  const key = reverse ? 'w' : 'vi';
-  const pivot = item[key];
-  const seen = new Set([normalize(pivot)]);
-  const distractors = [];
-  for(const candidate of shuffle(pool)){
-    const label = candidate[key];
-    if(normalize(candidate.w)===normalize(item.w) || !label || seen.has(normalize(label))) continue;
-    if(normalize(candidate.vi)===normalize(item.vi)) continue;
-    seen.add(normalize(label));
-    distractors.push(label);
-    if(distractors.length===2) break;
-  }
-  return {prompt:reverse ? 'Từ nào có nghĩa là “'+item.vi+'”?' : '“'+item.w+'” nghĩa là gì?', options:shuffle([pivot,...distractors]), answer:pivot};
+
+function buildQuestions(){
+  const unique = [...new Map(WORD_RUSH_A0.filter(item=>item.w && item.vi && item.t).map(item=>[normalizeAns(item.w),item])).values()];
+  return shuffledArrLocal(unique,Math.random).slice(0,count).map((item,i)=>{
+    const tier=tierForPosition(i+1,count);
+    const pool=[item,...unique.filter(other=>other!==item && normalizeAns(other.vi)!==normalizeAns(item.vi))];
+    const q=genQuestion('A0',item,pool,tier,Math.random);
+    const options=q.kind==='tf'?['Đúng','Sai']:q.options;
+    const answer=q.kind==='type'?q.correctText:q.kind==='tf'?(q.correctBool?'Đúng':'Sai'):options[q.correctIndex];
+    return {...q,options:options&&[...new Map(options.map(label=>[normalizeAns(label),label===answer?answer:label])).values()],answer,time:timeForTier(tier,false)};
+  });
 }
 function ask(){
   state = 'question';
-  const q = makeQuestion(index);
+  const q = questions[index];
   answer = q.answer;
+  duration = q.time;
+  $('clock').setAttribute('aria-valuemax',duration);
+  $('question-kind').textContent=q.qtag;
   $('question').textContent = q.prompt;
+  $('question-sub').textContent = q.sub || '';
   $('feedback').replaceChildren();
-  $('choices').replaceChildren(...q.options.map(label => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.onclick = () => choose(label);
-    return button;
-  }));
+  if(q.kind==='type'){
+    const form=document.createElement('form');
+    const input=document.createElement('input');
+    input.type='text'; input.required=true; input.autocomplete='off'; input.spellcheck=false;
+    input.placeholder='Nhập từ tiếng Anh'; input.setAttribute('aria-label','Câu trả lời');
+    const button=document.createElement('button');
+    button.type='submit'; button.textContent='Gửi';
+    form.onsubmit=event=>{event.preventDefault();if(input.value.trim()) choose(input.value);};
+    form.append(input,button);
+    $('choices').replaceChildren(form);
+  }else{
+    $('choices').replaceChildren(...q.options.map(label => {
+      const button=document.createElement('button');
+      button.type='button'; button.textContent=label; button.onclick=()=>choose(label);
+      return button;
+    }));
+  }
   seconds = duration;
   setClock();
   $('quiz').hidden = false;
-  $('choices').firstElementChild.focus({preventScroll:true});
+  $('choices').querySelector('input,button')?.focus({preventScroll:true});
 }
 function choose(label){
   if(state!=='question') return;
-  if(label!==answer){
+  if(label===null || normalizeAns(label)!==normalizeAns(answer)){
     state='retry';
     $('feedback').textContent = (label===null?'Hết giờ. ':'Chưa đúng. ')+'Đáp án là “'+answer+'”.';
-    for(const button of $('choices').children) button.disabled=true;
+    for(const control of $('choices').querySelectorAll('button,input')) control.disabled=true;
     const retry = document.createElement('button');
     retry.type='button';
     retry.textContent='Thử lại';
@@ -173,8 +358,12 @@ $('prompt').addEventListener('cancel',event=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
 function start(replay=false){
-  index=!replay && readSave()==='10' ? 10 : 0;
-  x=index===10 ? checkpoint : 120;
+  const saved = replay ? null : readSave();
+  const resume = saved?.progress === halfway;
+  questions = resume ? saved.questions : buildQuestions();
+  index = resume ? halfway : 0;
+  save(index);
+  x=index===halfway ? checkpoint : 120;
   yJump=0;
   elapsed=0;
   last=0;
@@ -255,8 +444,8 @@ function frame(now){
       index++;
       yJump=0;
       setProgress();
-      if(index===10){
-        save(10);
+      if(index===halfway){
+        save(halfway);
         state='checkpoint';
         x=checkpoint;
         openPrompt('checkpoint','Hamster đã tới vòi nước. Chạy tiếp chặng 2 nhé?','Chạy tiếp');
@@ -266,8 +455,8 @@ function frame(now){
     x=Math.min(finish,x+275*dt);
     if(x===finish){
       state='done';
-      save(20);
-      $('status').textContent='Đã vượt 20 chướng ngại và nhận hạt dẻ vàng.';
+      save(count);
+      $('status').textContent='Đã vượt 30 chướng ngại và nhận hạt dẻ vàng.';
       openPrompt('next','Đã qua ải A0! Sang ải A1 luôn không?','Sang ải A1');
     }
   }
