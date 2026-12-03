@@ -3,7 +3,7 @@
 #prompt{padding:0;border:0;background:transparent;overflow:visible;max-width:calc(100vw - 32px)}
 #prompt::backdrop{background:#14233288}
 .wr-prompt-inner{background:#a4363e;border-radius:30px;box-shadow:5px 6px 0 -2px #620d15,-6px 5px 0 -2px #620d15,0 -2px 0 2px #ee9191,0 10px 0 #610c14,0 -10px 0 1px #e66565,0 0 180px 90px #0d2f66;padding:20px;width:310px;max-width:100%}
-.wr-prompt-content{background:radial-gradient(#fffbf3,#ffe19e);border-radius:20px 18px 20px 18px;box-shadow:0 0 0 6px #5e1e21,0 0 8px 6px #84222b,inset 0 0 15px #614506,6px 6px 1px 1px #e66565,-6px 6px 1px 1px #e66565;font-family:Georgia,"Times New Roman",serif;padding:25px}
+.wr-prompt-content{background:radial-gradient(#fffbf3,#ffe19e);border-radius:20px 18px 20px 18px;box-shadow:0 0 0 6px #5e1e21,0 0 8px 6px #84222b,inset 0 0 15px #614506,6px 6px 1px 1px #e66565,-6px 6px 1px 1px #e66565;font-family:inherit;padding:25px}
 .wr-prompt-content p{color:#461417;font-size:26px;font-weight:600;text-align:center;margin:0}
 .wr-prompt-buttons{margin-top:40px;display:flex;justify-content:center;gap:16px}
 .wr-prompt-buttons button{border-radius:20px;border:2px solid #49181e;color:#fff;cursor:pointer;font-size:17px;padding:15px 10px;text-shadow:1px 2px 3px #000;box-shadow:0 0 0 4px #7e1522,0 2px 0 3px #e66565}
