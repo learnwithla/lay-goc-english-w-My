@@ -109,10 +109,15 @@ function makeQuestion(item,pool,i){
   choices.push(o);
   if(choices.length===3)break;
  }
- if(i%4===3||choices.length<2)return {
-  kind:'type',qtag:'Nhập từ tiếng Anh',prompt:'Từ tiếng Anh nào có nghĩa “'+item.vi+'”?',
-  sub:i%2===0?'Gợi ý: '+item.w.trim()[0]+'…':'',answer:item.w,accepted:acceptedAnswers(item),time:22
- };
+ if(i%4===3||choices.length<2){
+  const wordCount=item.w.trim().split(/\s+/).length;
+  return {
+   kind:'type',qtag:wordCount===1?'Nhập từ tiếng Anh':'Nhập cụm từ tiếng Anh',
+   prompt:'Viết tiếng Anh cho nghĩa “'+item.vi+'”.',
+   sub:wordCount===1?'Nhập nguyên từ.':'Nhập cả cụm ('+wordCount+' từ theo đáp án gợi ý).',
+   answer:item.w,accepted:acceptedAnswers(item),time:22
+  };
+ }
  return {kind:'mc',qtag:reverse?'Chọn từ tiếng Anh':'Chọn nghĩa đúng',
   prompt:reverse?'Từ nào có nghĩa “'+item.vi+'”?':'“'+item.w+'” nghĩa là gì?',
   sub:'',answer:item[key],accepted:[normalizeAns(item[key])],options:shuffled([item[key],...choices.map(o=>o[key])]),time:18};
@@ -134,7 +139,7 @@ function readSave(key=level){
  try{return JSON.parse(localStorage.getItem('word-rush-'+key.toLowerCase()+'-v3'));}catch{return null;}
 }
 function save(progress){
- try{localStorage.setItem('word-rush-'+level.toLowerCase()+'-v3',JSON.stringify({progress,questions}));}catch{}
+ try{localStorage.setItem('word-rush-'+level.toLowerCase()+'-v3',JSON.stringify({progress,questions,questionRevision:2}));}catch{}
 }
 function updateHome(){
  $('saved').textContent=Object.keys(levels).map(key=>{
@@ -166,7 +171,7 @@ function ask(){
     const form=document.createElement('form');
     const input=document.createElement('input');
     input.type='text'; input.required=true; input.autocomplete='off'; input.spellcheck=false;
-    input.placeholder='Nhập từ tiếng Anh'; input.setAttribute('aria-label','Câu trả lời');
+    input.placeholder=q.qtag; input.setAttribute('aria-label','Câu trả lời');
     const button=document.createElement('button');
     button.type='submit'; button.textContent='Gửi';
     form.onsubmit=event=>{event.preventDefault();if(input.value.trim()) choose(input.value);};
@@ -255,7 +260,7 @@ function start(key='A0',replay=false){
  const saved=replay?null:readSave();
  let resume=checkpoints.has(saved?.progress)?saved.progress:0;
  if(!replay&&!saved&&key==='A0'){try{if(JSON.parse(localStorage.getItem('word-rush-a0-v2'))?.progress===15)resume=15;}catch{}}
- const valid=resume&&saved?.questions?.length===count&&saved.questions.every(q=>Array.isArray(q.accepted));
+ const valid=resume&&saved?.questionRevision===2&&saved?.questions?.length===count&&saved.questions.every(q=>Array.isArray(q.accepted));
  questions=valid?saved.questions:buildQuestions();
  index=resume;
  save(index);
