@@ -311,6 +311,9 @@ function choose(label){
   $('quiz').hidden=true;
   jumpTime=0;
   state='jump';
+  syncGameAudio();
+  jumpSound.currentTime=0;
+  playAudio(jumpSound);
 }
 function openPrompt(mode, title, confirm, cancel='Trang chủ'){
   dialogMode=mode;
@@ -325,10 +328,12 @@ function pause(){
   if(!['run','question','retry','jump','finishRun'].includes(state)) return;
   beforePause=state;
   state='paused';
+  syncGameAudio();
   openPrompt('pause','Bạn muốn chạy tiếp không?','Tiếp tục');
 }
 function goHome(){
   state='home';
+  syncGameAudio();
   if(document.fullscreenElement) document.exitFullscreen()?.catch(()=>{});
   if($('prompt').open) $('prompt').close();
   cancelAnimationFrame(raf);
@@ -372,6 +377,7 @@ function start(replay=false){
   $('home').hidden=true;
   $('play').hidden=false;
   state='run';
+  syncGameAudio();
   setProgress();
   $('pause').focus();
   cancelAnimationFrame(raf);
@@ -460,6 +466,7 @@ function frame(now){
       openPrompt('next','Đã qua ải A0! Sang ải A1 luôn không?','Sang ải A1');
     }
   }
+  syncGameAudio();
   draw();
   if(state!=='home') raf=requestAnimationFrame(frame);
 }
@@ -483,3 +490,46 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
     if(state === 'home' && !document.hidden && !$('home').matches(':hover, :focus-within')) rotateLevelCards(-1);
   },3000);
 }
+const musicKey = 'word-rush-music-muted';
+function makeAudio(name,volume,loop=false){
+  const audio = new Audio(new URL('audio/'+name, document.baseURI).href);
+  audio.preload = 'none';
+  audio.volume = volume;
+  audio.loop = loop;
+  return audio;
+}
+const music = makeAudio('background-music.mp3',.35,true);
+const runningSound = makeAudio('run.wav',.42,true);
+const jumpSound = makeAudio('jump.wav',.55);
+let musicMuted = false;
+try { musicMuted = localStorage.getItem(musicKey)==='true'; } catch {}
+let musicActive = false, runningActive = false;
+function playAudio(audio){ audio.play().catch(()=>{}); }
+function syncGameAudio(){
+  const visible = !document.hidden;
+  const shouldPlayMusic = visible && !musicMuted && !['home','paused','done'].includes(state);
+  const shouldRun = visible && (state==='run' || state==='finishRun');
+  if(shouldPlayMusic!==musicActive){
+    musicActive=shouldPlayMusic;
+    if(musicActive) playAudio(music);
+    else music.pause();
+  }
+  if(shouldRun!==runningActive){
+    runningActive=shouldRun;
+    if(runningActive) playAudio(runningSound);
+    else runningSound.pause();
+  }
+  if(!visible || state==='home' || state==='paused') jumpSound.pause();
+}
+const musicButton = $('wr-music');
+function updateMusicButton(){
+  musicButton.textContent = musicMuted ? 'Bật nhạc nền' : 'Tắt nhạc nền';
+}
+musicButton.onclick = () => {
+  musicMuted = !musicMuted;
+  try { localStorage.setItem(musicKey,String(musicMuted)); } catch {}
+  updateMusicButton();
+  syncGameAudio();
+};
+updateMusicButton();
+document.addEventListener('visibilitychange',syncGameAudio);

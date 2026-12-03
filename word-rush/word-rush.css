@@ -85,3 +85,4 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 }
 .wr-level-open .wr-level-name strong {font-size:clamp(2rem,8vmin,5.5rem)}
 .wr-level-open .wr-level-name small {margin-top:3px}
+#wr-music{background:#fff;border:1px solid #84996a;border-radius:12px;padding:10px 14px;color:#26371d;cursor:pointer;min-height:44px}
