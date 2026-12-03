@@ -373,3 +373,56 @@ MIT License, Copyright (c) fanishah (fattah) */
 @media (prefers-reduced-motion: reduce) {
   .hamster-companion.aura-holo.water-aura-active { animation: none; }
 }
+
+/* From Uiverse.io by barisdogansutcu - https://uiverse.io/barisdogansutcu/big-moose-69
+MIT License, Copyright (c) barisdogansutcu (Barış Doğan Sütçü) */
+.wr-play-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 0 17px 0 9px;
+  overflow: hidden;
+  border: 2px solid #4a300f;
+  border-radius: 50px;
+  background: radial-gradient(ellipse at 18% 45%, #fff5be 0%, #ffdf71 54%, #ffca4e 100%);
+  box-shadow: 0 4px 0 #a86b22;
+  color: #4a300f;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: transform .5s ease, box-shadow .5s ease;
+}
+.wr-play-link:active { transform: scale(.9); transition-duration: .1s; }
+.wr-play-link:focus-visible { outline: 3px solid #613909; outline-offset: 4px; }
+.wr-play-mascot {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 54px;
+  height: 36px;
+  background: url("./word-rush/Golden%20Hamster%20Animation%20Sprite%20Sheet.png") no-repeat 0 -12px / 216px 216px;
+  filter: drop-shadow(0 2px 2px #743c2d49);
+  transition: transform .5s ease;
+}
+.wr-play-label { white-space: nowrap; transition: transform .5s ease .3s; }
+.wr-play-now {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  transform: translateX(-105%);
+  white-space: nowrap;
+  transition: transform .5s ease;
+}
+.wr-play-link:is(:hover,:focus-visible) .wr-play-mascot { transform: translateX(115%) scale(2.35); }
+.wr-play-link:is(:hover,:focus-visible) .wr-play-now { transform: translateX(17px); transition-delay: .3s; }
+.wr-play-link:is(:hover,:focus-visible) .wr-play-label { transform: translateX(210%); }
+@media (prefers-reduced-motion: reduce) {
+  .wr-play-link, .wr-play-link span { transition: none; }
+  .wr-play-link:active, .wr-play-link:is(:hover,:focus-visible) .wr-play-mascot,
+  .wr-play-link:is(:hover,:focus-visible) .wr-play-label { transform: none; }
+  .wr-play-link:is(:hover,:focus-visible) .wr-play-now { transform: translateX(-105%); }
+}
