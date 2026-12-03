@@ -275,3 +275,22 @@ function frame(now){
   if(state!=='home') raf=requestAnimationFrame(frame);
 }
 updateHome();
+
+const levelFan = document.querySelector('.wr-level-fan');
+const fanCards = [...levelFan.querySelectorAll('.wr-level-card')];
+function rotateLevelCards(direction){
+  for(const card of fanCards){
+    const slot = Number(card.dataset.fanSlot);
+    card.dataset.fanSlot = (slot + direction + 7) % 5 - 2;
+  }
+}
+$('wr-prev').onclick = () => rotateLevelCards(1);
+$('wr-next').onclick = () => rotateLevelCards(-1);
+for(const card of fanCards.filter(card => card.id !== 'start')){
+  card.onclick = () => rotateLevelCards(-Number(card.dataset.fanSlot));
+}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setInterval(() => {
+    if(state === 'home' && !document.hidden && !$('home').matches(':hover, :focus-within')) rotateLevelCards(-1);
+  },3000);
+}

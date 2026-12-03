@@ -3,20 +3,29 @@
 MIT License, Copyright (c) 1osm (Alienshtain)
 From Uiverse.io by mnikita7767 - https://uiverse.io/mnikita7767/wicked-parrot-99
 MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush · Chọn trình độ</title><link rel="stylesheet" href="word-rush.css?v=level-cards-1">
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush · Chọn trình độ</title><link rel="stylesheet" href="word-rush.css?v=fan-1">
 <main>
 <section id="home" class="wr-level-select" aria-labelledby="wr-level-title">
-  <header class="wr-level-header"><h1 id="wr-level-title">Chọn trình độ</h1><span>Word Rush</span></header>
-  <div class="wr-level-grid">
-    <button class="wr-level-card wr-level-open" id="start" type="button">
-      <span class="wr-level-name"><strong>A0</strong><span>Rừng Hạt Dẻ</span></span>
-      <span class="wr-level-cta">Bắt đầu chạy →</span>
+  <header class="wr-level-header"><span>Word Rush</span><h1 id="wr-level-title">Chọn trình độ</h1></header>
+  <div class="wr-level-fan" aria-label="Năm trình độ Word Rush">
+    <button class="wr-level-card wr-level-open" id="start" data-fan-slot="0" type="button" aria-label="A0 · Rừng Hạt Dẻ · Bắt đầu chạy">
+      <span class="wr-level-face"><span class="wr-level-name"><strong>A0</strong><span>Rừng Hạt Dẻ</span><small>Bắt đầu chạy →</small></span></span>
     </button>
-    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A1</strong><span>Coming soon</span></span></div>
-    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A2</strong><span>Coming soon</span></span></div>
-    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>B1</strong><span>Coming soon</span></span></div>
-    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>B1+</strong><span>Coming soon</span></span></div>
+    <button class="wr-level-card wr-level-locked"  data-fan-slot="1" type="button" aria-label="A1 · Coming soon">
+      <span class="wr-level-face"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A1</strong><span>Coming soon</span></span></span>
+    </button>
+    <button class="wr-level-card wr-level-locked"  data-fan-slot="2" type="button" aria-label="A2 · Coming soon">
+      <span class="wr-level-face"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A2</strong><span>Coming soon</span></span></span>
+    </button>
+    <button class="wr-level-card wr-level-locked"  data-fan-slot="-2" type="button" aria-label="B1 · Coming soon">
+      <span class="wr-level-face"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>B1</strong><span>Coming soon</span></span></span>
+    </button>
+    <button class="wr-level-card wr-level-locked"  data-fan-slot="-1" type="button" aria-label="B1+ · Coming soon">
+      <span class="wr-level-face"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>B1+</strong><span>Coming soon</span></span></span>
+    </button>
+    <div class="wr-level-lines" aria-hidden="true"></div>
   </div>
+  <nav class="wr-level-controls" aria-label="Xoay thẻ trình độ"><button type="button" id="wr-prev" aria-label="Thẻ trước">←</button><button type="button" id="wr-next" aria-label="Thẻ tiếp theo">→</button></nav>
   <p id="saved" class="wr-level-saved"></p>
 </section>
 <section id="play" hidden><header><h1>Rừng Hạt Dẻ</h1><output id="progress"></output><button id="pause" type="button">Tạm dừng</button></header>
@@ -27,4 +36,4 @@ MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
 <!-- From Uiverse.io by mnikita7767 - https://uiverse.io/mnikita7767/wicked-parrot-99
 MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
 <dialog id="prompt" aria-labelledby="prompt-title"><div class="wr-prompt-inner"><div class="wr-prompt-content"><p id="prompt-title"></p></div><div class="wr-prompt-buttons"><button id="confirm" type="button">Tiếp tục</button><button id="cancel" type="button">Trang chủ</button></div></div></dialog>
-<script src="word-rush-vocab.js"></script><script src="word-rush.js?v=wide-2"></script></html>
+<script src="word-rush-vocab.js"></script><script src="word-rush.js?v=fan-1"></script></html>

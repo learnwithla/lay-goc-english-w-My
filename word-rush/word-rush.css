@@ -28,36 +28,52 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 .wr-question-panel{width:min(100%,540px);color:#283820;background:#fffdf3;padding:clamp(16px,3vw,28px);border-radius:20px;border:1px solid #b2b88e;box-shadow:0 14px 60px #14281966}
 #choices button{flex:1 1 120px}
 #status{position:absolute;left:12px;bottom:12px;margin:0;background:#fffae3;padding:10px 14px;border-radius:10px}
+
 #home.wr-level-select {
-  display:grid; grid-template-rows:auto minmax(0,1fr) auto; align-items:stretch; justify-items:stretch;
-  gap:clamp(10px,1.5vw,22px); padding:clamp(12px,2vw,32px); overflow:auto;
-  background:radial-gradient(ellipse at 0 0,#203c33,#111c2b 65%); color:#fff8e4;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; justify-items:center; align-items:center;
+  gap:clamp(8px,2vh,20px); padding:clamp(12px,3vh,32px) 10px; overflow:auto;
+  background:radial-gradient(ellipse at 50% 68%,#29354c,#101827 68%); color:#fff8e4;
 }
-.wr-level-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.wr-level-header h1 {margin:0;font-size:clamp(1.65rem,4vw,3.5rem)}
-.wr-level-header span {font-weight:750;color:#e7cb84}
-.wr-level-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.15vw,18px);min-height:0}
-.wr-level-select .wr-level-card {
-  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;
-  min-width:0;min-height:0;padding:clamp(12px,2vw,28px);overflow:hidden;text-align:left;
-  border:1px solid #ffffff36;border-radius:clamp(12px,2vw,25px);color:#fff8e4;
+.wr-level-header {display:grid;gap:4px;justify-items:center;text-align:center}
+.wr-level-header h1 {margin:0;font-size:clamp(1.6rem,4vw,3.4rem);line-height:1.08}
+.wr-level-header span {color:#f2d692;font-weight:750}
+.wr-level-fan {
+  position:relative; width:100%;height:100%;min-height:180px;isolation:isolate;
+  --card-width:min(32vw,34vh,320px);--card-height:calc(var(--card-width)*1.36);
 }
-.wr-level-select .wr-level-open {
-  cursor:pointer;background:linear-gradient(0deg,#111e13 0%,#23361a9c 36%,transparent 74%),url("A0_Rung_Hat_De/A0_Canh_01.jpg") 23% center/cover;
+.wr-level-fan .wr-level-card {
+  appearance:none;position:absolute;top:50%;left:50%;display:block;
+  width:var(--card-width);height:var(--card-height);margin:0;padding:4px;
+  border:1px solid #8aa8d36b;border-radius:clamp(12px,2.2vw,26px);
+  background:linear-gradient(155deg,#314e73,#101a31 65%);color:#fff8e4;cursor:pointer;
+  box-shadow:0 16px 40px #080e1a87;transform-origin:center;
+  transform:translate(calc(-50% + var(--slot-x)) ,calc(-50% + var(--slot-y))) rotate(var(--slot-angle)) scale(var(--slot-scale));
+  transition:transform .65s cubic-bezier(.75,0,.14,1.01);z-index:var(--slot-depth);
 }
-.wr-level-open:is(:hover,:focus-visible) {border-color:#ffe8a7;outline:2px solid #ffe8a7;outline-offset:-3px}
-.wr-level-locked {background:linear-gradient(150deg,#1a3451,#101b32 70%);}
-.wr-level-mark {
-  position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);color:#a8c7f13d;
-  font-size:clamp(4rem,13vw,13rem);font-weight:900;line-height:1;pointer-events:none;
+.wr-level-fan #start {background:linear-gradient(155deg,#fff3aa,#bd8119 74%);border-color:#f6d977;}
+.wr-level-card[data-fan-slot="-2"] {--slot-x:-112%;--slot-y:13%;--slot-angle:-15deg;--slot-scale:.83;--slot-depth:1}
+.wr-level-card[data-fan-slot="-1"] {--slot-x:-62%;--slot-y:7%;--slot-angle:-9deg;--slot-scale:.92;--slot-depth:2}
+.wr-level-card[data-fan-slot="0"] {--slot-x:0%;--slot-y:0%;--slot-angle:0deg;--slot-scale:1;--slot-depth:3}
+.wr-level-card[data-fan-slot="1"] {--slot-x:62%;--slot-y:7%;--slot-angle:9deg;--slot-scale:.92;--slot-depth:2}
+.wr-level-card[data-fan-slot="2"] {--slot-x:112%;--slot-y:13%;--slot-angle:15deg;--slot-scale:.83;--slot-depth:1}
+.wr-level-card:focus-visible {outline:3px solid #f9e3a1;outline-offset:4px}
+.wr-level-face {
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  width:100%;height:100%;padding:clamp(6px,1.3vw,20px);overflow:hidden;
+  border-radius:inherit;text-align:center;background:radial-gradient(ellipse at 30% 18%,#263d61,#101b32 70%);
 }
-.wr-level-name {position:relative;display:grid;gap:8px;font-weight:800;font-size:clamp(1rem,2.05vw,2.3rem);line-height:1.08}
-.wr-level-name strong {font-size:clamp(2.25rem,5.1vw,6rem);line-height:.95}
-.wr-level-cta {position:relative;font-size:clamp(.75rem,1.2vw,1.1rem);font-weight:750;color:#ffdfa1}
-.wr-level-saved {margin:0;color:#f9dfad}
-@media(max-width:790px){
-  #home.wr-level-select {grid-template-rows:auto minmax(420px,1fr) auto;}
-  .wr-level-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.35fr 1fr 1fr;}
-  .wr-level-open {grid-column:1/-1;}
-  .wr-level-mark {left:72%;font-size:clamp(3rem,12vw,6rem);}
+.wr-level-open .wr-level-face {
+  background:#223823 linear-gradient(0deg,#091c13 0%,#16321ac7 26%,transparent 67%);
+  background-image:linear-gradient(0deg,#091c13 0%,#16321ac7 26%,transparent 67%),url("A0_Rung_Hat_De/A0_Canh_01.jpg");
+  background-size:cover;background-position:28% center;
 }
+.wr-level-name {position:relative;display:grid;gap:4px;font-size:clamp(.7rem,2.1vmin,1.55rem);font-weight:800;line-height:1.08}
+.wr-level-name strong {font-size:clamp(1.25rem,6vmin,4rem);line-height:.95}
+.wr-level-name small {font-size:clamp(.56rem,1.5vmin,.95rem);color:#ffe6a3}
+.wr-level-mark {position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:clamp(2rem,14vmin,8rem);font-weight:900;line-height:1;color:#a8c7f160}
+.wr-level-lines {position:absolute;left:50%;top:calc(50% + var(--card-height)*.67);width:min(88%,1000px);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#6366f1,#84ccfc,#6366f1,transparent);box-shadow:0 0 10px 2px #2f69f2;pointer-events:none}
+.wr-level-controls {display:flex;gap:12px}
+.wr-level-controls button {width:44px;height:44px;border:1px solid #748cb0;border-radius:50%;background:#1b304c;color:#fff8e4;cursor:pointer}
+.wr-level-saved {margin:0;color:#f9dfad;text-align:center}
+@media(max-width:650px){.wr-level-fan {--card-width:min(30vw,30vh)}.wr-level-card[data-fan-slot="-2"]{--slot-x:-101%}.wr-level-card[data-fan-slot="2"]{--slot-x:101%}}
+@media(prefers-reduced-motion:reduce){.wr-level-fan .wr-level-card{transition:none}}
