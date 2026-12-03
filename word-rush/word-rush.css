@@ -1,0 +1,30 @@
+/* From Uiverse.io by mnikita7767 - https://uiverse.io/mnikita7767/wicked-parrot-99
+   MIT License, Copyright (c) mnikita7767 (Nikita Manwani) */
+#prompt{padding:0;border:0;background:transparent;overflow:visible;max-width:calc(100vw - 32px)}
+#prompt::backdrop{background:#14233288}
+.wr-prompt-inner{background:#a4363e;border-radius:30px;box-shadow:5px 6px 0 -2px #620d15,-6px 5px 0 -2px #620d15,0 -2px 0 2px #ee9191,0 10px 0 #610c14,0 -10px 0 1px #e66565,0 0 180px 90px #0d2f66;padding:20px;width:310px;max-width:100%}
+.wr-prompt-content{background:radial-gradient(#fffbf3,#ffe19e);border-radius:20px 18px 20px 18px;box-shadow:0 0 0 6px #5e1e21,0 0 8px 6px #84222b,inset 0 0 15px #614506,6px 6px 1px 1px #e66565,-6px 6px 1px 1px #e66565;font-family:Georgia,"Times New Roman",serif;padding:25px}
+.wr-prompt-content p{color:#461417;font-size:26px;font-weight:600;text-align:center;margin:0}
+.wr-prompt-buttons{margin-top:40px;display:flex;justify-content:center;gap:16px}
+.wr-prompt-buttons button{border-radius:20px;border:2px solid #49181e;color:#fff;cursor:pointer;font-size:17px;padding:15px 10px;text-shadow:1px 2px 3px #000;box-shadow:0 0 0 4px #7e1522,0 2px 0 3px #e66565}
+#confirm{background:linear-gradient(#ced869,#536d1b)}#cancel{background:linear-gradient(#ea7079,#891a1a)}
+#confirm:hover{box-shadow:0 0 0 4px #7e1522,0 2px 0 3px #e66565,inset 2px 2px 10px 3px #4e6217}
+#cancel:hover{box-shadow:0 0 0 4px #7e1522,0 2px 0 3px #e66565,inset 2px 2px 10px 3px #822828}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f5f1e4;color:#283820;font:16px system-ui,sans-serif}main{width:min(100% - 24px,1000px);margin:24px auto}header{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header h1{margin:0 auto 0 0}button{font:inherit}#pause,#choices button,#feedback button{background:#fff;border:1px solid #84996a;border-radius:12px;padding:10px 14px;color:#26371d;cursor:pointer;min-height:44px}canvas{display:block;width:100%;height:clamp(180px,40vw,320px);margin-top:12px;border-radius:16px;background:#b5d8ea}#quiz{padding:14px;margin-top:12px;background:white;border-radius:16px}#quiz h2{margin:8px 0 12px}#clock{height:8px;background:#e3ead9;border-radius:8px;overflow:hidden}#clock i{display:block;height:100%;background:linear-gradient(90deg,#558744,#a8c566);transform-origin:left}#remaining{font-size:.85rem;margin:4px 0}#choices{display:flex;flex-wrap:wrap;gap:8px}#feedback:empty{display:none}#feedback button{margin-left:8px}
+@media(prefers-reduced-motion:reduce){.wr-card *{transition:none}}
+
+html,body{width:100%;height:100%;overflow:hidden}
+main{width:100%;height:100dvh;margin:0;max-width:none}
+#home,#play{position:relative;width:100%;height:100%;isolation:isolate}
+#home{display:grid;align-items:end;justify-items:start;padding:clamp(20px,6vw,88px);background:linear-gradient(0deg,#1b301abf,transparent 73%),url("A0_Rung_Hat_De/A0_Canh_01.png") center 66%/cover no-repeat}
+.wr-intro{color:white;text-shadow:0 2px 12px #172a14;max-width:34rem}
+.wr-intro h1{font-size:clamp(2.5rem,7vw,6rem);line-height:1;margin:.12em 0}
+#start{border:0;border-radius:999px;background:#fbefc3;color:#26371d;padding:13px 24px;font-weight:750;cursor:pointer}
+#saved:empty,#status:empty{display:none}
+#play header{position:absolute;z-index:3;top:0;left:0;right:0;padding:12px clamp(12px,3vw,40px);background:linear-gradient(#142819a1,transparent);color:white;text-shadow:0 1px 7px #1f301b}
+#play header h1{font-size:clamp(16px,2.6vw,32px)}
+#scene{width:100%;height:100%;margin:0;border-radius:0}
+#quiz{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:64px 12px 12px;margin:0;background:#1e2f2770;border-radius:0;overflow:auto}
+.wr-question-panel{width:min(100%,540px);color:#283820;background:#fffdf3;padding:clamp(16px,3vw,28px);border-radius:20px;border:1px solid #b2b88e;box-shadow:0 14px 60px #14281966}
+#choices button{flex:1 1 120px}
+#status{position:absolute;left:12px;bottom:12px;margin:0;background:#fffae3;padding:10px 14px;border-radius:10px}
