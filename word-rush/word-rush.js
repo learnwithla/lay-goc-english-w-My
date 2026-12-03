@@ -4,6 +4,7 @@ const canvas = $('scene'), ctx = canvas.getContext('2d');
 
 const levels={
  A0:{name:'Rừng Hạt Dẻ',count:30,checkpoints:[15],floor:667,words:WORD_RUSH_A0,reward:'hạt dẻ vàng'},
+ A2:{name:'Đảo Hải Đăng',count:50,checkpoints:[12,25,38],floor:790,reward:'tôm hùm'},
  A1:{name:'Phố Chợ Cuối Tuần',count:40,checkpoints:[12,26],floor:734,words:WORD_RUSH_A1,reward:'bánh croissant vàng'}
 };
 let level='A0', count=30, floor=667, duration=22, questions=[];
@@ -16,12 +17,24 @@ function asset(path){
 function configureLevel(key){
  level=key;
  ({count,floor}=levels[key]);
- const city=key==='A1';
- const widths=city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
- backgrounds=widths.map((_,i)=>asset(city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
+ const city=key==='A1', island=key==='A2';
+ const widths=island?[1580,1488,1488,1580]:city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
+ backgrounds=widths.map((_,i)=>asset(island?'a2/scene-0'+(i+1)+'.jpg':city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.png'));
  map=[];mapWidth=0;
  function tile(scene,mirror=false){map.push({scene,mirror,left:mapWidth,width:widths[scene]});mapWidth+=widths[scene];}
- if(city){
+ if(island){
+   obstacles=[];
+   for(const [scene,width] of widths.entries()){
+     const left=mapWidth, total=scene===1||scene===2?13:12;
+     for(let repeat=0;repeat<5;repeat++) tile(scene,repeat%2===1);
+     for(let i=0;i<total;i++){
+       obstacles.push({x:left+620+i*(width*5-2100)/(total-1),type:(scene+i)%6});
+     }
+   }
+   finish=mapWidth-420;
+   props=Array.from({length:6},(_,i)=>asset('a2/prop-0'+(i+1)+'.png'));
+   props.push(asset('a2/tap.png'));
+ }else if(city){
    obstacles=[];
    for(const [scene,w] of widths.entries()){
      const left=mapWidth,n=scene<2?6:7;
@@ -40,13 +53,13 @@ function configureLevel(key){
    obstacles.forEach((o,i)=>{o.x+=extra*i/(count-1);});
    props=['Obstacle_Log','Obstacle_Puddle','Obstacle_Low_Stump','Rest_Water_Tap'].map(n=>asset('A0_Components/A0_'+n+'.png'));
  }
- hamster=asset(city?'a1/hamster.png':'Golden Hamster Animation Sprite Sheet.png');
- reward=asset(city?'a1/croissant.png':'Golden Chestnut in a Sage Burr.png');
+ hamster=asset(island?'a2/hamster.png':city?'a1/hamster.png':'Golden Hamster Animation Sprite Sheet.png');
+ reward=asset(island?'a2/lobster.png':city?'a1/croissant.png':'Golden Chestnut in a Sage Burr.png');
  checkpoints=new Map(levels[key].checkpoints.map(i=>[i,obstacles[i-1].x+(city?370:470)]));
 }
 let state = 'home', beforePause, dialogMode, index = 0, x = 120;
 let seconds = duration, last = 0, elapsed = 0, jumpTime = 0, yJump = 0;
-let answer, raf = 0;
+let answer, raf = 0, waterTime = 0;
 const spriteBottom = [255,567,891,1210];
 const spriteTop = [0,314,627,941];
 const ready = image => image.complete && image.naturalWidth > 0;
@@ -123,6 +136,15 @@ function makeQuestion(item,pool,i){
   sub:'',answer:item[key],accepted:[normalizeAns(item[key])],options:shuffled([item[key],...choices.map(o=>o[key])]),time:18};
 }
 function buildQuestions(key=level){
+ if(key==='A2'){
+  return WORD_RUSH_A2.map(([word,meaning,sentence])=>({
+   kind:'type', qtag:'Điền từ hoặc cụm từ còn thiếu',
+   prompt:sentence, sub:'Nghĩa của phần cần điền: '+meaning,
+   answer:word,
+   accepted:[word,...(word==='harbour'?['harbor']:word==='flashlight'?['torch']:[])],
+   time:25
+  }));
+ }
  const pool=[...new Map(levels[key].words.filter(o=>o.w?.trim()&&o.vi?.trim()).map(o=>[normalizeAns(o.w),o])).values()];
  const seen=new Set(), result=[];
  for(const item of shuffled(pool)){
@@ -171,7 +193,7 @@ function ask(){
     const form=document.createElement('form');
     const input=document.createElement('input');
     input.type='text'; input.required=true; input.autocomplete='off'; input.spellcheck=false;
-    input.placeholder=q.qtag; input.setAttribute('aria-label','Câu trả lời');
+    input.placeholder=level==='A2'?'Nhập phần còn thiếu':q.qtag; input.setAttribute('aria-label','Câu trả lời');
     const button=document.createElement('button');
     button.type='submit'; button.textContent='Gửi';
     form.onsubmit=event=>{event.preventDefault();if(input.value.trim()) choose(input.value);};
@@ -236,11 +258,11 @@ function goHome(){
   $('play').hidden=true;
   $('home').hidden=false;
   updateHome();
-  $(level==='A1'?'start-a1':'start').focus();
+  $(level==='A0'?'start':'start-'+level.toLowerCase()).focus();
 }
 $('pause').onclick=pause;
 $('confirm').onclick=()=>{
-  if(dialogMode==='next'){$('prompt').close();start('A1');return;}
+  if(dialogMode==='next'){$('prompt').close();start(level==='A0'?'A1':'A2');return;}
   $('prompt').close();
   if(dialogMode==='replay'){start(level,true);return;}
   state=dialogMode==='pause'?beforePause:'run';
@@ -282,7 +304,7 @@ function start(key='A0',replay=false){
   raf=requestAnimationFrame(frame);
 }
 
-for(const [id,key] of [['start','A0'],['start-a1','A1']]){
+for(const [id,key] of [['start','A0'],['start-a1','A1'],['start-a2','A2']]){
  $(id).onclick=()=>{start(key);document.documentElement.requestFullscreen?.()?.catch(()=>{});};
 }
 function draw(){
@@ -313,14 +335,32 @@ function draw(){
     const height=width*image.naturalHeight/image.naturalWidth;
     ctx.drawImage(image,at-width/2,floor-height,width,height);
   }
-  obstacles.forEach(o=>drawProp(props[o.type],o.x,[145,156,115][o.type]));
+  obstacles.forEach(o=>drawProp(props[o.type],o.x,[145,156,115,150,142,105][o.type]));
   if(level==='A0') drawProp(props[3],checkpoints.get(15),134);
+  else if(level==='A2'){
+    for(const at of checkpoints.values()){
+      drawProp(props[6],at,160);
+      if(!ready(props[6])||at+160<camera||at-160>camera+worldWidth) continue;
+      const phase=(waterTime*1.7)%1;
+      ctx.fillStyle='rgba(93,221,244,'+(1-phase*.65)+')';
+      ctx.beginPath();
+      ctx.ellipse(at+22,floor-72+phase*32,3,5,0,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
   else {drawProp(props[3],checkpoints.get(12),190);drawProp(props[4],finish-360,195);}
-  drawProp(reward,finish+(level==='A1'?20:65),level==='A1'?270:96);
+  if(level==='A2') drawProp(reward,finish-25,350);
+  else drawProp(reward,finish+(level==='A1'?20:65),level==='A1'?270:96);
   if(ready(hamster)){
     const pose=state==='paused'?beforePause:state;
     const row=pose==='jump'?2:pose==='done'?3:['run','finishRun'].includes(pose)?1:0;
     const cell=Math.floor(elapsed*(row===1?11:6))%4;
+    if(level==='A2'){
+      const sw=hamster.naturalWidth/4, sh=hamster.naturalHeight/4;
+      const top=[38,38,24,13][row], height=[94,96,112,120][row];
+      ctx.drawImage(hamster,cell*sw,row*sh+top,sw,height,x-89,floor-height*1.13-yJump,178,height*1.13);
+      return;
+    }
     const sx=Math.round(cell*313.5), sw=Math.round((cell+1)*313.5)-sx;
     const sh=(level==='A1'?[258,580,890,1204][row]:spriteBottom[row])-spriteTop[row];
     const size=0.64;
@@ -331,10 +371,11 @@ function draw(){
 function frame(now){
   const dt=last?Math.min(.05,(now-last)/1000):0;
   last=now;
+  if(state!=='paused') waterTime+=dt;
   if(!['paused','checkpoint'].includes(state)) elapsed+=dt;
   if(state==='run'){
     const stop=obstacles[index].x-186;
-    x=Math.min(stop,x+230*dt);
+    x=Math.min(stop,x+(level==='A2'?390:230)*dt);
     if(x>=stop) ask();
   }else if(state==='question'){
     seconds=Math.max(0,seconds-dt);
@@ -354,6 +395,7 @@ function frame(now){
         state='checkpoint';
         x=checkpoints.get(index);
         const title=level==='A0'?'Hamster đã tới vòi nước. Chạy tiếp chặng 2 nhé?':
+            level==='A2'?'Hamster đã tới vòi nước. Chạy tiếp chặng '+(levels.A2.checkpoints.indexOf(index)+2)+' nhé?':
             index===12?'Hamster tới cổng chợ. Chạy tiếp chặng 2 nhé?':'Hamster tới quảng trường. Chạy tiếp chặng 3 nhé?';
         openPrompt('checkpoint',title,'Chạy tiếp');
       }else state=index===count?'finishRun':'run';
@@ -365,7 +407,8 @@ function frame(now){
       save(count);
       $('status').textContent='Đã vượt '+count+' chướng ngại và nhận '+levels[level].reward+'.';
       if(level==='A0')openPrompt('next','Đã qua ải A0! Sang ải A1 luôn không?','Sang ải A1');
-      else openPrompt('replay','Đã qua ải A1 và nhận bánh croissant vàng!','Chơi lại A1');
+      else if(level==='A2')openPrompt('replay','Đã qua ải A2 và nhận tôm hùm!','Chơi lại A2');
+      else openPrompt('next','Đã qua ải A1 và nhận bánh croissant vàng! Sang ải A2 luôn không?','Sang ải A2');
     }
   }
   syncGameAudio();
