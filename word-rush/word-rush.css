@@ -28,3 +28,36 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 .wr-question-panel{width:min(100%,540px);color:#283820;background:#fffdf3;padding:clamp(16px,3vw,28px);border-radius:20px;border:1px solid #b2b88e;box-shadow:0 14px 60px #14281966}
 #choices button{flex:1 1 120px}
 #status{position:absolute;left:12px;bottom:12px;margin:0;background:#fffae3;padding:10px 14px;border-radius:10px}
+#home.wr-level-select {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; align-items:stretch; justify-items:stretch;
+  gap:clamp(10px,1.5vw,22px); padding:clamp(12px,2vw,32px); overflow:auto;
+  background:radial-gradient(ellipse at 0 0,#203c33,#111c2b 65%); color:#fff8e4;
+}
+.wr-level-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wr-level-header h1 {margin:0;font-size:clamp(1.65rem,4vw,3.5rem)}
+.wr-level-header span {font-weight:750;color:#e7cb84}
+.wr-level-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.15vw,18px);min-height:0}
+.wr-level-select .wr-level-card {
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;
+  min-width:0;min-height:0;padding:clamp(12px,2vw,28px);overflow:hidden;text-align:left;
+  border:1px solid #ffffff36;border-radius:clamp(12px,2vw,25px);color:#fff8e4;
+}
+.wr-level-select .wr-level-open {
+  cursor:pointer;background:linear-gradient(0deg,#111e13 0%,#23361a9c 36%,transparent 74%),url("A0_Rung_Hat_De/A0_Canh_01.jpg") 23% center/cover;
+}
+.wr-level-open:is(:hover,:focus-visible) {border-color:#ffe8a7;outline:2px solid #ffe8a7;outline-offset:-3px}
+.wr-level-locked {background:linear-gradient(150deg,#1a3451,#101b32 70%);}
+.wr-level-mark {
+  position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);color:#a8c7f13d;
+  font-size:clamp(4rem,13vw,13rem);font-weight:900;line-height:1;pointer-events:none;
+}
+.wr-level-name {position:relative;display:grid;gap:8px;font-weight:800;font-size:clamp(1rem,2.05vw,2.3rem);line-height:1.08}
+.wr-level-name strong {font-size:clamp(2.25rem,5.1vw,6rem);line-height:.95}
+.wr-level-cta {position:relative;font-size:clamp(.75rem,1.2vw,1.1rem);font-weight:750;color:#ffdfa1}
+.wr-level-saved {margin:0;color:#f9dfad}
+@media(max-width:790px){
+  #home.wr-level-select {grid-template-rows:auto minmax(420px,1fr) auto;}
+  .wr-level-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.35fr 1fr 1fr;}
+  .wr-level-open {grid-column:1/-1;}
+  .wr-level-mark {left:72%;font-size:clamp(3rem,12vw,6rem);}
+}

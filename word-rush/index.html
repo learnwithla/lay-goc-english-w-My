@@ -3,9 +3,22 @@
 MIT License, Copyright (c) 1osm (Alienshtain)
 From Uiverse.io by mnikita7767 - https://uiverse.io/mnikita7767/wicked-parrot-99
 MIT License, Copyright (c) mnikita7767 (Nikita Manwani) -->
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush · Rừng Hạt Dẻ</title><link rel="stylesheet" href="word-rush.css?v=vi-font-1">
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Rush · Chọn trình độ</title><link rel="stylesheet" href="word-rush.css?v=level-cards-1">
 <main>
-<section id="home"><div class="wr-intro"><p>Word Rush · A0</p><h1>Rừng Hạt Dẻ</h1><p>Giúp hamster vượt 20 chướng ngại bằng từ vựng.</p><button id="start" type="button">Bắt đầu chạy</button><p id="saved"></p></div></section>
+<section id="home" class="wr-level-select" aria-labelledby="wr-level-title">
+  <header class="wr-level-header"><h1 id="wr-level-title">Chọn trình độ</h1><span>Word Rush</span></header>
+  <div class="wr-level-grid">
+    <button class="wr-level-card wr-level-open" id="start" type="button">
+      <span class="wr-level-name"><strong>A0</strong><span>Rừng Hạt Dẻ</span></span>
+      <span class="wr-level-cta">Bắt đầu chạy →</span>
+    </button>
+    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A1</strong><span>Coming soon</span></span></div>
+    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>A2</strong><span>Coming soon</span></span></div>
+    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>B1</strong><span>Coming soon</span></span></div>
+    <div class="wr-level-card wr-level-locked"><span class="wr-level-mark" aria-hidden="true">?</span><span class="wr-level-name"><strong>B1+</strong><span>Coming soon</span></span></div>
+  </div>
+  <p id="saved" class="wr-level-saved"></p>
+</section>
 <section id="play" hidden><header><h1>Rừng Hạt Dẻ</h1><output id="progress"></output><button id="pause" type="button">Tạm dừng</button></header>
 <canvas id="scene" aria-label="Hamster chạy qua Rừng Hạt Dẻ"></canvas>
 <section id="quiz" hidden role="dialog" aria-labelledby="question"><div class="wr-question-panel"><div id="clock" role="progressbar" aria-label="Thời gian còn lại" aria-valuemin="0" aria-valuemax="22"><i></i></div><p id="remaining"></p><h2 id="question"></h2><div id="choices"></div><p id="feedback" role="status"></p></div></section>
