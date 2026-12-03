@@ -19,7 +19,7 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 #home{display:grid;align-items:end;justify-items:start;padding:clamp(20px,6vw,88px);background:linear-gradient(0deg,#1b301abf,transparent 73%),url("A0_Rung_Hat_De/A0_Canh_01.png") center 66%/cover no-repeat}
 .wr-intro{color:white;text-shadow:0 2px 12px #172a14;max-width:34rem}
 .wr-intro h1{font-size:clamp(2.5rem,7vw,6rem);line-height:1;margin:.12em 0}
-#start{border:0;border-radius:999px;background:#fbefc3;color:#26371d;padding:13px 24px;font-weight:750;cursor:pointer}
+
 #saved:empty,#status:empty{display:none}
 #play header{position:absolute;z-index:3;top:0;left:0;right:0;padding:12px clamp(12px,3vw,40px);background:linear-gradient(#142819a1,transparent);color:white;text-shadow:0 1px 7px #1f301b}
 #play header h1{font-size:clamp(16px,2.6vw,32px)}
@@ -77,3 +77,11 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 .wr-level-saved {margin:0;color:#f9dfad;text-align:center}
 @media(max-width:650px){.wr-level-fan {--card-width:min(30vw,30vh)}.wr-level-card[data-fan-slot="-2"]{--slot-x:-101%}.wr-level-card[data-fan-slot="2"]{--slot-x:101%}}
 @media(prefers-reduced-motion:reduce){.wr-level-fan .wr-level-card{transition:none}}
+
+.wr-level-open .wr-level-name {
+  color:#fff8e4;
+  font-size:clamp(1rem,3.4vmin,2.5rem);
+  text-shadow:0 2px 8px #08160f;
+}
+.wr-level-open .wr-level-name strong {font-size:clamp(2rem,8vmin,5.5rem)}
+.wr-level-open .wr-level-name small {margin-top:3px}
