@@ -95,3 +95,5 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 @media(max-width:580px){.wr-selector-home{font-size:.73rem;padding:4px 6px;min-height:34px}.wr-game-nav{width:100%}.wr-game-nav>*{font-size:.75rem;padding:4px 8px;min-height:36px}#quiz{padding-top:110px}}
 #start-a2 .wr-level-face{background-image:linear-gradient(0deg,#113936 0%,#113936aa 30%,transparent 74%),url("a2/scene-01.jpg");background-position:center;background-size:cover}
 #start-a2{background:linear-gradient(145deg,#ffe8aa,#47a99e);border-color:#a3e3d5}
+#start-b1 .wr-level-face{background-image:linear-gradient(0deg,#28364d 0%,#314766ac 32%,transparent 75%),url("b1/scene-01.jpg");background-position:center;background-size:cover}
+#start-b1{background:linear-gradient(145deg,#f4dcf8,#8aafe0);border-color:#d8e9ff}
