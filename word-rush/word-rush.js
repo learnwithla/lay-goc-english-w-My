@@ -499,7 +499,7 @@ function makeAudio(name,volume,loop=false){
   audio.loop = loop;
   return audio;
 }
-const music = makeAudio('background-music.mp3',.10,true);
+const music = makeAudio('background-music.mp3',.05,true);
 const runningSound = makeAudio('run.wav',1,true);
 const jumpSound = makeAudio('jump.wav',1);
 let effectsContext;
