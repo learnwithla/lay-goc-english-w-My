@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('scene'), ctx = canvas.getContext('2d');
 
 const levels={
+ 'B1+':{name:'Trạm Vũ Trụ Hạt Dẻ',count:70,checkpoints:[10,20,30,40,50,60],floor:640,reward:'lời chào từ alien'},
  B1:{name:'Thành Phố Trên Mây',count:60,checkpoints:[12,24,36,48],floor:690,reward:'rương kho báu'},
  A0:{name:'Rừng Hạt Dẻ',count:30,checkpoints:[15],floor:667,words:WORD_RUSH_A0,reward:'hạt dẻ vàng'},
  A2:{name:'Đảo Hải Đăng',count:50,checkpoints:[12,25,38],floor:790,reward:'tôm hùm'},
@@ -18,23 +19,23 @@ function asset(path){
 function configureLevel(key){
  level=key;
  ({count,floor}=levels[key]);
- const city=key==='A1', island=key==='A2', sky=key==='B1';
- const widths=sky?[1580,1488,1488,1488,1580]:island?[1580,1488,1488,1580]:city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
- backgrounds=widths.map((_,i)=>asset(sky?'b1/scene-0'+(i+1)+'.jpg':island?'a2/scene-0'+(i+1)+'.jpg':city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
+ const city=key==='A1', island=key==='A2', sky=key==='B1', space=key==='B1+';
+ const widths=space?[1580,1488,1488,1488,1488,1488,1580]:sky?[1580,1488,1488,1488,1580]:island?[1580,1488,1488,1580]:city?[1800,1800,2100,2100,2100,2100]:[1564,1456,1456,1456,1456,1564];
+ backgrounds=widths.map((_,i)=>asset(space?'b1plus/scene-0'+(i+1)+'.jpg':sky?'b1/scene-0'+(i+1)+'.jpg':island?'a2/scene-0'+(i+1)+'.jpg':city?'a1/scene-0'+(i+1)+'.jpg':'A0_Rung_Hat_De/A0_Canh_0'+(i+1)+'.jpg'));
  map=[];mapWidth=0;
  function tile(scene,mirror=false,width=widths[scene]){
    map.push({scene,mirror,left:mapWidth,width,fullWidth:widths[scene]});
    mapWidth+=width;
  }
- if(city||island||sky){
-   const sceneCounts=sky?[12,12,12,12,12]:island?[12,13,13,12]:[6,6,7,7,7,7];
+ if(city||island||sky||space){
+   const sceneCounts=space?Array(7).fill(10):sky?[12,12,12,12,12]:island?[12,13,13,12]:[6,6,7,7,7,7];
    const spacing=1220;
    let position=1050;
    const skyObstacles=[[0,3,4],[1,3,2],[2,5,0],[3,5,6],[0,2,3]];
    obstacles=[];
    for(const [scene,total] of sceneCounts.entries()){
      for(let i=0;i<total;i++){
-       obstacles.push({x:position,type:sky?skyObstacles[scene][i%3]:(scene+i)%(island?6:3)});
+       obstacles.push({x:position,type:space?(scene+i)%6:sky?skyObstacles[scene][i%3]:(scene+i)%(island?6:3)});
        position+=spacing+(levels[key].checkpoints.includes(obstacles.length)?500:0);
      }
      const end=scene===sceneCounts.length-1?obstacles.at(-1).x+1040:position-spacing/2;
@@ -45,7 +46,7 @@ function configureLevel(key){
      }
    }
    finish=mapWidth-420;
-   props=Array.from({length:sky?8:island?6:5},(_,i)=>asset((sky?'b1':island?'a2':'a1')+'/prop-0'+(i+1)+'.png'));
+   props=Array.from({length:space?6:sky?8:island?6:5},(_,i)=>asset((space?'b1plus':sky?'b1':island?'a2':'a1')+'/prop-0'+(i+1)+'.png'));
  }else{
    obstacles=Array.from({length:count},(_,i)=>({x:1050+i*1050+(i>=15?500:0),type:[0,1,2,0,2,1][i%6]}));
    [0,1,2,3].forEach(i=>tile(i));
@@ -56,8 +57,8 @@ function configureLevel(key){
    obstacles.forEach((o,i)=>{o.x+=extra*i/(count-1);});
    props=['Obstacle_Log','Obstacle_Puddle','Obstacle_Low_Stump','Rest_Water_Tap'].map(n=>asset('A0_Components/A0_'+n+'.png'));
  }
- hamster=asset(sky?'b1/hamster.png':island?'a2/hamster.png':city?'a1/hamster.png':'Golden Hamster Animation Sprite Sheet.png');
- reward=asset(sky?'b1/chest.png':island?'a2/lobster.png':city?'a1/croissant.png':'Golden Chestnut in a Sage Burr.png');
+ hamster=asset(space?'b1plus/hamster.png':sky?'b1/hamster.png':island?'a2/hamster.png':city?'a1/hamster.png':'Golden Hamster Animation Sprite Sheet.png');
+ reward=asset(space?'b1plus/alien.png':sky?'b1/chest.png':island?'a2/lobster.png':city?'a1/croissant.png':'Golden Chestnut in a Sage Burr.png');
  checkpoints=new Map(levels[key].checkpoints.map(i=>[i,obstacles[i-1].x+470]));
 }
 let state = 'home', beforePause, dialogMode, index = 0, x = 120;
@@ -84,6 +85,7 @@ const alternates=[
  ['truck','lorry'],['return ticket','round-trip ticket','round trip ticket']
 ];
 const aliases=new Map(alternates.flatMap(g=>g.map(w=>[w,g])));
+const basicAliases=new Map(basicAlternateGroups.flatMap(([pos,...words])=>words.map(word=>[pos+'|'+word,words])));
 const glossIndex=new Map();
 for(const w of [...WORD_RUSH_A0,...WORD_RUSH_A1]){
  if(!w.w||!w.vi)continue;
@@ -96,7 +98,7 @@ function acceptedAnswers(item){
  return [...new Set((glossIndex.get(key)||[item.w]).flatMap(w=>{
    w=normalizeAns(w);
    if((w==='bike'||w==='bikes')&&!/^xe đạp([;,/]|$)/i.test(item.vi))return [w];
-   return aliases.get(w)||[w];
+   return [...(aliases.get(w)||[w]),...(basicAliases.get(posOf(item)+'|'+w)||[])];
  }))];
 }
 function sameSense(a,b){
@@ -131,7 +133,7 @@ function makeQuestion(item,pool,i){
   return {
    kind:'type',qtag:wordCount===1?'Nhập từ tiếng Anh':'Nhập cụm từ tiếng Anh',
    prompt:'Viết tiếng Anh cho nghĩa “'+item.vi+'”.',
-   sub:wordCount===1?'Nhập nguyên từ.':'Nhập cả cụm ('+wordCount+' từ).',
+   sub:wordCount===1?'Nhập từ phù hợp.':'Nhập cụm từ phù hợp.',
    answer:item.w,accepted:acceptedAnswers(item),time:22
   };
  }
@@ -139,23 +141,25 @@ function makeQuestion(item,pool,i){
   prompt:reverse?'Từ nào có nghĩa “'+item.vi+'”?':'“'+item.w+'” nghĩa là gì?',
   sub:'',answer:item[key],accepted:[normalizeAns(item[key])],options:shuffled([item[key],...choices.map(o=>o[key])]),time:18};
 }
-const contextAlternates={
- harbour:['harbor'],flashlight:['torch'],railing:['handrail'],sunscreen:['sun cream','sunblock'],
- seashell:['sea shell'],'life jacket':['life vest','lifejacket'],
- 'departure board':['departures board'],'carry-on':['carry on','carry-on bag','hand luggage'],
- 'buckle up':['fasten our seat belts'],'on schedule':['on time'],
- 'make room for':['make space for'],'out of service':['out of order']
-};
+function answersForQuestion(q,key=level){
+ if(q.kind!=='type')return [normalizeAns(q.answer)];
+ const word=normalizeAns(q.answer);
+ const variants=contextualAlternates[key]?.[word] ??
+   (key==='B1+'?contextualAlternates.B1[word]:null) ?? [];
+ const item=levels[key].words?.find(entry=>normalizeAns(entry.w)===word);
+ return [...new Set([word,...q.accepted,...variants,...(item?acceptedAnswers(item):[])].map(normalizeAns))];
+}
 function buildQuestions(key=level){
- if(key==='A2'||key==='B1'){
-  const source=key==='A2'?WORD_RUSH_A2:WORD_RUSH_B1;
+ if(key==='A2'||key==='B1'||key==='B1+'){
+  const source=key==='A2'?WORD_RUSH_A2:key==='B1'?WORD_RUSH_B1:WORD_RUSH_B1PLUS;
   const bank=source.map(([word,meaning,sentence,...distractors])=>({
-   ...(distractors.length?{options:shuffled([word,...distractors])}:{}),
-   kind:distractors.length?'mc':'type', qtag:distractors.length?'Chọn đáp án phù hợp':'Điền từ hoặc cụm từ còn thiếu',
-   prompt:sentence, sub:'Nghĩa của phần cần điền: '+meaning,
+   ...(distractors.length?{options:shuffled([word,...distractors.filter(option=>normalizeAns(option)!==normalizeAns(word))])}:{}),
+   kind:distractors.length?'mc':'type', qtag:distractors.length?(sentence.includes('___')?'Chọn đáp án phù hợp':'Suy luận từ tình huống'):'Điền từ hoặc cụm từ còn thiếu',
+   prompt:sentence, sub:sentence.includes('___')?'Nghĩa của phần cần điền: '+meaning:'Dựa vào thông tin trong tình huống để chọn đáp án.',
+   explanation:sentence.includes('___')?'':meaning,
    answer:word,
-   accepted:[word,...(contextAlternates[word]||[])].map(normalizeAns),
-   time:25
+   accepted:[normalizeAns(word)],
+   time:key==='B1+'?32:25
   }));
   const boundaries=[0,...levels[key].checkpoints,levels[key].count];
   return boundaries.slice(1).flatMap((end,i)=>shuffled(bank.slice(boundaries[i],end)));
@@ -210,7 +214,7 @@ function ask(){
     const form=document.createElement('form');
     const input=document.createElement('input');
     input.type='text'; input.required=true; input.autocomplete='off'; input.spellcheck=false;
-    input.placeholder=(level==='A2'||level==='B1')?'Nhập phần còn thiếu':q.qtag; input.setAttribute('aria-label','Câu trả lời');
+    input.placeholder=q.prompt.includes('___')?'Nhập phần còn thiếu':q.qtag; input.setAttribute('aria-label','Câu trả lời');
     const button=document.createElement('button');
     button.type='submit'; button.textContent='Gửi';
     form.onsubmit=event=>{event.preventDefault();if(input.value.trim()) choose(input.value);};
@@ -230,9 +234,13 @@ function ask(){
 }
 function choose(label){
   if(state!=='question') return;
-  if(label===null || !questions[index].accepted.includes(normalizeAns(label))){
+  const q=questions[index];
+  const accepted=answersForQuestion(q);
+  if(label===null || !accepted.includes(normalizeAns(label))){
     state='retry';
-    $('feedback').textContent = (label===null?'Hết giờ. ':'Chưa đúng. ')+'Đáp án là “'+answer+'”.';
+    const alternatives=accepted.filter(word=>word!==normalizeAns(answer)).slice(0,3);
+    const extra=alternatives.length?' Cũng nhận: '+alternatives.join(', ')+'.':'';
+    $('feedback').textContent = (label===null?'Hết giờ. ':'Chưa đúng. ')+'Đáp án gợi ý: “'+answer+'”.'+extra+(q.explanation?' '+q.explanation+'.':'');
     for(const control of $('choices').querySelectorAll('button,input')) control.disabled=true;
     const retry = document.createElement('button');
     retry.type='button';
@@ -275,11 +283,11 @@ function goHome(){
   $('play').hidden=true;
   $('home').hidden=false;
   updateHome();
-  $(level==='A0'?'start':'start-'+level.toLowerCase()).focus();
+  $(level==='A0'?'start':level==='B1+'?'start-b1plus':'start-'+level.toLowerCase()).focus();
 }
 $('pause').onclick=pause;
 $('confirm').onclick=()=>{
-  if(dialogMode==='next'){$('prompt').close();start({A0:'A1',A1:'A2',A2:'B1'}[level]);return;}
+  if(dialogMode==='next'){$('prompt').close();start({A0:'A1',A1:'A2',A2:'B1',B1:'B1+'}[level]);return;}
   $('prompt').close();
   if(dialogMode==='replay'){start(level,true);return;}
   state=dialogMode==='pause'?beforePause:'run';
@@ -321,7 +329,7 @@ function start(key='A0',replay=false){
   raf=requestAnimationFrame(frame);
 }
 
-for(const [id,key] of [['start','A0'],['start-a1','A1'],['start-a2','A2'],['start-b1','B1']]){
+for(const [id,key] of [['start','A0'],['start-a1','A1'],['start-a2','A2'],['start-b1','B1'],['start-b1plus','B1+']]){
  $(id).onclick=()=>{start(key);document.documentElement.requestFullscreen?.()?.catch(()=>{});};
 }
 function draw(){
@@ -334,7 +342,7 @@ function draw(){
   const scale=h/941, worldWidth=w/scale;
   const camera=Math.max(0,Math.min(mapWidth-worldWidth,x-worldWidth*.24));
   ctx.setTransform(dpr*scale,0,0,dpr*scale,-camera*dpr*scale,0);
-  ctx.fillStyle='#b5d8ea';
+  ctx.fillStyle=level==='B1+'?'#11102e':'#b5d8ea';
   ctx.fillRect(camera,0,worldWidth,941);
   for(const tile of map){
     const image=backgrounds[tile.scene];
@@ -348,10 +356,10 @@ function draw(){
     }else ctx.drawImage(image,0,0,sourceWidth,image.naturalHeight,tile.left,0,tile.width+.5,941);
     ctx.restore();
   }
-  function drawProp(image,at,width){
+  function drawProp(image,at,width,offsetY=0){
     if(!ready(image)||at+width<camera||at-width>camera+worldWidth) return;
     const height=width*image.naturalHeight/image.naturalWidth;
-    ctx.drawImage(image,at-width/2,floor-height,width,height);
+    ctx.drawImage(image,at-width/2,floor-height+offsetY,width,height);
   }
   obstacles.forEach(o=>drawProp(props[o.type],o.x,(level==='B1'?[145,156,115,150,90,135,120]:[145,156,115,150,142,105])[o.type]));
   if(level==='A1') {drawProp(props[3],checkpoints.get(12)+320,190);drawProp(props[4],finish-360,195);}
@@ -368,19 +376,22 @@ function draw(){
       ctx.fill();
     }
   }
+  if(level==='B1+' && (state==='done'||state==='finishRun'&&x>=finish-200)){
+    drawProp(reward,finish+35,350,5*Math.sin(elapsed*4));
+  }
   if(level==='B1') {drawProp(props[7],finish-245,230);drawProp(reward,finish-20,350);}
   else if(level==='A2') drawProp(reward,finish-25,350);
-  else drawProp(reward,finish+(level==='A1'?20:65),level==='A1'?270:96);
+  else if(level!=='B1+') drawProp(reward,finish+(level==='A1'?20:65),level==='A1'?270:96);
   if(ready(hamster)){
     const pose=state==='paused'?beforePause:state;
     const row=pose==='jump'?2:pose==='done'?3:['run','restApproach','finishRun'].includes(pose)?1:0;
     const drinking=pose==='checkpoint';
     const bob=drinking?9*Math.sin(Math.PI*(restTime%1))**2:0;
     const cell=drinking?0:Math.floor(elapsed*(row===1?11:6))%4;
-    if(level==='A2'||level==='B1'){
+    if(level==='A2'||level==='B1'||level==='B1+'){ 
       const sw=hamster.naturalWidth/4, sh=hamster.naturalHeight/4;
-      const top=(level==='B1'?[40,40,24,8]:[38,38,24,13])[row];
-      const height=(level==='B1'?[94,96,110,125]:[94,96,112,120])[row];
+      const top=(level==='B1+'?[34,34,18,10]:level==='B1'?[40,40,24,8]:[38,38,24,13])[row];
+      const height=(level==='B1+'?[102,102,114,128]:level==='B1'?[94,96,110,125]:[94,96,112,120])[row];
       ctx.drawImage(hamster,cell*sw,row*sh+top,sw,height,x-89,floor-height*1.13-yJump+bob,178,height*1.13-bob);
       return;
     }
@@ -445,7 +456,8 @@ function frame(now){
       $('status').textContent='Đã vượt '+count+' chướng ngại và nhận '+levels[level].reward+'.';
       if(level==='A0')openPrompt('next','Đã qua ải A0! Sang ải A1 luôn không?','Sang ải A1');
       else if(level==='A2')openPrompt('next','Đã qua ải A2 và nhận tôm hùm! Sang B1 nhé?','Sang ải B1');
-      else if(level==='B1')openPrompt('replay','Đã qua ải B1 và nhận rương kho báu!','Chơi lại B1');
+      else if(level==='B1')openPrompt('next','Đã nhận rương kho báu! Sang Trạm Vũ Trụ Hạt Dẻ nhé?','Sang ải B1+');
+      else if(level==='B1+')openPrompt('replay','Hello, space explorer!','Chơi lại B1+');
       else openPrompt('next','Đã qua ải A1 và nhận bánh croissant vàng! Sang ải A2 luôn không?','Sang ải A2');
     }
   }

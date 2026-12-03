@@ -97,3 +97,5 @@ main{width:100%;height:100dvh;margin:0;max-width:none}
 #start-a2{background:linear-gradient(145deg,#ffe8aa,#47a99e);border-color:#a3e3d5}
 #start-b1 .wr-level-face{background-image:linear-gradient(0deg,#28364d 0%,#314766ac 32%,transparent 75%),url("b1/scene-01.jpg");background-position:center;background-size:cover}
 #start-b1{background:linear-gradient(145deg,#f4dcf8,#8aafe0);border-color:#d8e9ff}
+#start-b1plus .wr-level-face{background-image:linear-gradient(0deg,#110c2d 0%,#201743a8 32%,transparent 75%),url("b1plus/scene-01.jpg");background-position:center;background-size:cover}
+#start-b1plus{background:linear-gradient(145deg,#c6b6ff,#59469e);border-color:#d7c8ff}
